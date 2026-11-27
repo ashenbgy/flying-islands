@@ -1,0 +1,5 @@
+osm/
+city.json
+.vercel/
+index.html
+build_city.py
