@@ -61,6 +61,11 @@ body.touch #osd .tc{top:12px;font-size:11px}
 #card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;opacity:0;color:#fff;background:radial-gradient(ellipse at center,rgba(0,0,0,.35),rgba(0,0,0,0) 70%)}
 #card b{font:200 54px/1.1 ui-sans-serif,Arial,sans-serif;letter-spacing:.32em;text-shadow:0 0 24px rgba(255,170,90,.7)}
 #card i{font:500 15px ui-sans-serif,Arial,sans-serif;font-style:normal;letter-spacing:.28em;text-transform:uppercase;margin-top:14px;color:#ffcf9f}
+#pz{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(4,8,16,.55);color:#fff;cursor:pointer;font-family:ui-sans-serif,Arial,sans-serif}
+#pz.on{display:flex}
+#pz b{font-weight:200;font-size:44px;letter-spacing:.32em;text-shadow:0 0 24px rgba(255,170,90,.7)}
+#pz i{font-style:normal;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:#ffcf9f}
+#pz button{font:600 12px ui-monospace,monospace;letter-spacing:.2em;padding:9px 22px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);border-radius:4px;cursor:pointer}
 #cred{position:fixed;left:10px;bottom:6px;font-size:10px;opacity:.5;color:#cfe6ff;letter-spacing:.04em}
 </style>
 </head>
@@ -69,12 +74,12 @@ body.touch #osd .tc{top:12px;font-size:11px}
 <div id="ui"><div id="tt"><svg id="dr" viewBox="0 0 140 140" aria-hidden="true"><defs><radialGradient id="pg"><stop offset="0" stop-color="#ffd9a8" stop-opacity=".6"/><stop offset=".65" stop-color="#ffb35c" stop-opacity=".2"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient><linearGradient id="bdy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9cc"/><stop offset="1" stop-color="#ff9a3c"/></linearGradient></defs><path d="M36 36L104 104M104 36L36 104" stroke="#ffe3bf" stroke-width="7" stroke-linecap="round"/><circle class="gl" cx="30" cy="30" r="27" fill="url(#pg)" style="animation-delay:0s"/><g class="rt"><circle cx="30" cy="30" r="21" fill="none" stroke="#ffe3bf" stroke-width="2" stroke-dasharray="16 9" opacity=".8"/><path d="M9 30H51" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="30" cy="30" r="4" fill="#ffe3bf"/><circle class="gl" cx="110" cy="30" r="27" fill="url(#pg)" style="animation-delay:0.4s"/><g class="rt"><circle cx="110" cy="30" r="21" fill="none" stroke="#ffe3bf" stroke-width="2" stroke-dasharray="16 9" opacity=".8"/><path d="M89 30H131" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="110" cy="30" r="4" fill="#ffe3bf"/><circle class="gl" cx="30" cy="110" r="27" fill="url(#pg)" style="animation-delay:0.8s"/><g class="rt"><circle cx="30" cy="110" r="21" fill="none" stroke="#ffe3bf" stroke-width="2" stroke-dasharray="16 9" opacity=".8"/><path d="M9 110H51" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="30" cy="110" r="4" fill="#ffe3bf"/><circle class="gl" cx="110" cy="110" r="27" fill="url(#pg)" style="animation-delay:1.2s"/><g class="rt"><circle cx="110" cy="110" r="21" fill="none" stroke="#ffe3bf" stroke-width="2" stroke-dasharray="16 9" opacity=".8"/><path d="M89 110H131" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="110" cy="110" r="4" fill="#ffe3bf"/><rect x="48" y="46" width="44" height="48" rx="14" fill="url(#bdy)"/><circle cx="70" cy="80" r="8" fill="#0b1226" stroke="#ffe3bf" stroke-width="2"/><circle cx="67.5" cy="77.5" r="2.2" fill="#fff"/><circle class="led" cx="47" cy="47" r="3.5" fill="#3dff8a"/><circle class="led" cx="93" cy="47" r="3.5" fill="#3dff8a"/><circle class="led" cx="47" cy="93" r="3.5" fill="#ff3b30" style="animation-delay:.45s"/><circle class="led" cx="93" cy="93" r="3.5" fill="#ff3b30" style="animation-delay:.45s"/></svg>
 <h1>COLOMBO</h1><div id="sub">a night drone flight over the real city</div><div id="go">building the city</div></div>
 <div id="keys">
-<div class="r"><b>Click</b><span>fly</span><b data-k="Escape">Esc</b><span>exit</span></div>
+<div class="r"><b>Click</b><span>fly</span><b data-k="Escape">Esc</b><span>pause</span></div>
 <div class="r"><b>Mouse</b><span>look</span><b data-k="ArrowUp">↑</b><b data-k="ArrowDown">↓</b><span>tilt</span></div>
 <div class="r"><b data-k="KeyW">W</b><b data-k="KeyS">S</b><span>move · hold W faster</span></div>
-<div class="r"><b data-k="KeyA">A</b><b data-k="KeyD">D</b><b data-k="ArrowLeft">←</b><b data-k="ArrowRight">→</b><span>turn</span></div>
+<div class="r"><b data-k="KeyA">A</b><b data-k="KeyD">D</b><span>slide</span><b data-k="KeyR">R</b><b data-k="KeyF">F</b><span>flip</span></div>
 <div class="r"><b data-k="Space">Space</b><span>up</span><b data-k="ShiftLeft">Shift</b><span>down</span></div>
-<div class="r"><b data-k="KeyQ">Q</b><b data-k="KeyE">E</b><span>slide</span><b data-k="KeyR">R</b><b data-k="KeyF">F</b><span>flip</span></div>
+<div class="r"><b data-k="ArrowLeft">←</b><b data-k="ArrowRight">→</b><b data-k="KeyQ">Q</b><b data-k="KeyE">E</b><span>turn</span></div>
 <div class="r"><b data-k="KeyM">M</b><span>sound</span><b data-k="KeyN">N</b><span>drone</span><b data-k="KeyB">B</b><span>music</span></div>
 <div class="r"><b data-k="KeyI">I</b><span>upside down</span><b data-k="KeyK">K</b><b data-k="KeyL">L</b><span>sideways left / right</span></div>
 <div class="r"><b data-k="KeyJ">J</b><span>demo flight · watch an adventure run</span></div>
@@ -86,8 +91,9 @@ body.touch #osd .tc{top:12px;font-size:11px}
 <div id="osd"><canvas id="mm"></canvas><div class="tl rec">REC</div><div class="bt" id="oBat"></div><div class="tr" id="oM">NORMAL</div><div class="tc" id="oR"></div><div class="x"></div><div class="bl" id="oA"></div><div class="br" id="oB"></div></div>
 <div id="cred">created by ashenbgy</div>
 <div id="touch"><div class="stick" id="stL"><span>move</span><div class="kn"></div></div><div class="stick" id="stR"><span>turn · up / down</span><div class="kn"></div></div>
-<div id="tb"><button data-c="KeyG">RING</button><button data-c="KeyR">FLIP</button><button data-c="KeyI">INVERT</button><button data-c="KeyK">SIDE</button><button data-c="KeyT">TIME</button><button data-c="KeyY">WEATHER</button><button data-c="KeyM">SOUND</button><button data-c="KeyJ">DEMO</button><button data-c="Escape">EXIT</button></div></div>
+<div id="tb"><button data-c="KeyG">RING</button><button data-c="KeyR">FLIP</button><button data-c="KeyI">INVERT</button><button data-c="KeyK">SIDE</button><button data-c="KeyT">TIME</button><button data-c="KeyY">WEATHER</button><button data-c="KeyM">SOUND</button><button data-c="KeyJ">DEMO</button><button data-c="Escape">PAUSE</button></div></div>
 <div id="card"><b></b><i></i></div>
+<div id="pz"><b>PAUSED</b><i>click to resume</i><button id="pzM">MENU</button></div>
 <div id="osm">map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>) · building heights: <a href="https://human-settlement.emergency.copernicus.eu/" target="_blank" rel="noopener">GHSL, European Commission JRC</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</div>
 <script>
 'use strict';
@@ -879,11 +885,11 @@ function update(dt){if(mode==3){demoStep(dt);return}
   for(let i=0;i<3;i++)vel[i]=(pos[i]-pp[i])/Math.max(dt,1e-3);first=0;fov+=(60-fov)*(1-Math.exp(-dt*2));
  }else if(mode==1){
   /* a quadcopter: hovers when you let go, turns on the spot, leans into its moves, carries its momentum */
-  /* easy controls: mouse looks, W/S fly where you look, A/D turn, Q/E slide, Space/Shift up and down; holding W builds speed */
-  const dead=batOn&&BAT<=0,tn=dead?0:clamp((K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+TCH.yaw,-1,1);
+  /* easy controls: mouse looks, W/S fly where you look, A/D slide, Q/E and arrows turn, Space/Shift up and down; holding W builds speed */
+  const dead=batOn&&BAT<=0,tn=dead?0:clamp((K.KeyE||K.ArrowRight?1:0)-(K.KeyQ||K.ArrowLeft?1:0)+TCH.yaw,-1,1);
   att+=(attT-att)*(1-Math.exp(-dt*5));const inv=Math.cos(att)<-.2?-1:1;
   yaw+=inv*(mdx*.0022+tn*dt*1.5);gim=clamp(gim-inv*mdy*.0022+((K.ArrowUp?1:0)-(K.ArrowDown?1:0))*dt*.9,-1.5,.6);mdx=mdy=0;
-  const fw=dead?0:clamp((K.KeyW?1:0)-(K.KeyS?1:0)+TCH.fw,-1,1),sd=dead?0:inv*clamp((K.KeyE?1:0)-(K.KeyQ?1:0)+TCH.sd,-1,1),ud=dead?0:clamp((K.Space?1:0)-(K.ShiftLeft||K.ShiftRight?1:0)+TCH.ud,-1,1);
+  const fw=dead?0:clamp((K.KeyW?1:0)-(K.KeyS?1:0)+TCH.fw,-1,1),sd=dead?0:inv*clamp((K.KeyD?1:0)-(K.KeyA?1:0)+TCH.sd,-1,1),ud=dead?0:clamp((K.Space?1:0)-(K.ShiftLeft||K.ShiftRight?1:0)+TCH.ud,-1,1);
   boost=fw>0?boost+dt:Math.max(0,boost-dt*3);const bs=clamp((boost-.8)/2.2,0,1),vh=16+54*bs*bs*(3-2*bs),vv=9,ac=12+22*bs;
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cg=Math.cos(gim),sg=Math.sin(gim),fx=sy,fz=-cy,rx=cy,rz=sy;
   const tv=[(fx*cg*fw+rx*sd*.7)*vh,sg*fw*vh+ud*vv,(fz*cg*fw+rz*sd*.7)*vh];
@@ -924,14 +930,23 @@ for(const b of document.querySelectorAll('#tb button'))b.addEventListener('point
 /* back to the start screen: title up, slow cinematic flyover, mouse released */
 /* show each sound switch's state in the key panel */
 function sw(){$('sT').textContent=TODS[tod].n.toLowerCase();$('sY').textContent=WXS[wx].n.toLowerCase();$('sP').textContent=QP().n.toLowerCase();$('sV').textContent='battery '+(batOn?'on':'off');for(const[k,v]of[['KeyM',mute],['KeyN',noDrone],['KeyB',noMusic]])document.querySelector(`#keys b[data-k=${k}]`).classList.toggle('off',!!v)}
-function home(){mode=0;ui.classList.remove('fly');$('osd').classList.remove('on');for(const k in K){K[k]=0;lit(k,0)}if(document.pointerLockElement)document.exitPointerLock()}
-/* Chrome spends the first Esc on releasing the mouse and never reports the key, so losing the lock also means exit */
-document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&mode==1)home()});
+/* pause freezes the world and the sound; only the MENU button goes to the start screen */
+let paused=0;
+function pause(){if(paused||(mode!=1&&mode!=3))return;paused=1;PAUSE=1;for(const k in K){K[k]=0;lit(k,0)}$('pz').classList.add('on');if(AC)AC.suspend()}
+function unpause(){paused=0;PAUSE=0;$('pz').classList.remove('on');if(AC)AC.resume()}
+function resume(){if(!paused)return;unpause();if(mode==1&&cv.requestPointerLock)try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}}
+$('pz').addEventListener('click',e=>{if(e.target.id=='pzM')home();else resume()});
+function home(){if(paused)unpause();mode=0;ui.classList.remove('fly');$('osd').classList.remove('on');for(const k in K){K[k]=0;lit(k,0)}if(document.pointerLockElement)document.exitPointerLock()}
+/* Chrome spends the first Esc on releasing the mouse and never reports the key, so losing the lock also means pause */
+document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&mode==1)pause()});
 function fly(){if(mode!=1){mode=1;lastYaw=yaw;yawR=0;gim=clamp(pit,-1.5,.45);vel=[0,0,0];tP=tR=0}$('osd').classList.add('on');ui.classList.add('fly');audio()}
 /* light up the key in the on-screen panel while it is held */
 const lit=(c,on)=>{const b=document.querySelector(`#keys b[data-k="${c=='ShiftRight'?'ShiftLeft':c}"]`);if(b)b.classList.toggle('on',on)};
-addEventListener('keydown',e=>{if(e.repeat)return;K[e.code]=1;const c=e.code;lit(c,1);
- if(c=='Escape'){if(mode!=0)home()}
+addEventListener('keydown',e=>{if(e.repeat)return;const c=e.code;
+ /* while paused, keys do nothing: click resumes, MENU leaves */
+ if(paused)return;
+ K[c]=1;lit(c,1);
+ if(c=='Escape'){if(mode==1||mode==3)pause()}
  else if(c=='KeyC'){if(mode==1){mode=0;ui.classList.add('fly');$('osd').classList.remove('on')}else fly()}
  else if((c=='KeyR'||c=='KeyF')&&!flipK){if(mode==0)fly();flipK=c=='KeyR'?'r':'f';flipT=0;vel[1]+=3}
  else if(c=='KeyH')ui.classList.toggle('hide');
