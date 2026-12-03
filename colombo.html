@@ -83,6 +83,7 @@ body.touch #osd .tc{top:12px;font-size:11px}
 <div class="r"><b data-k="KeyW">W</b><b data-k="KeyA">A</b><b data-k="KeyS">S</b><b data-k="KeyD">D</b><span>move · hold W faster</span></div>
 <div class="r"><b>Mouse</b><span>look</span></div>
 <div class="r"><b data-k="Space">Space</b><span>up</span><b data-k="ShiftLeft">Shift</b><span>down</span></div>
+<div class="r"><b data-k="Digit3">3</b><span>third-person view</span></div>
 <div class="r m"><b data-k="ArrowLeft">←</b><b data-k="ArrowRight">→</b><span>turn</span><b data-k="ArrowUp">↑</b><b data-k="ArrowDown">↓</b><span>tilt</span></div>
 <h4>PLAY</h4>
 <div class="r"><b data-k="KeyX">X</b><span>delivery · earn Rs, unlock areas</span></div>
@@ -100,7 +101,7 @@ body.touch #osd .tc{top:12px;font-size:11px}
 <div id="osd"><canvas id="mm"></canvas><div class="tl rec">REC</div><div class="bt" id="oBat"></div><div class="tr" id="oM">NORMAL</div><div class="tc" id="oR"></div><div class="x"></div><div class="bl" id="oA"></div><div class="br" id="oB"></div></div>
 <div id="cred">created by ashenbgy</div>
 <div id="touch"><div class="stick" id="stL"><span>move</span><div class="kn"></div></div><div class="stick" id="stR"><span>turn · up / down</span><div class="kn"></div></div>
-<div id="tb"><button data-c="KeyG">TRIAL</button><button data-c="KeyX">DELIVER</button><button data-c="KeyR">FLIP</button><button data-c="KeyI">INVERT</button><button data-c="KeyQ">SIDE</button><button data-c="KeyT">TIME</button><button data-c="KeyY">WEATHER</button><button data-c="KeyM">SOUND</button><button data-c="KeyJ">DEMO</button><button data-c="Escape">PAUSE</button></div></div>
+<div id="tb"><button data-c="KeyG">TRIAL</button><button data-c="KeyX">DELIVER</button><button data-c="Digit3">VIEW</button><button data-c="KeyR">FLIP</button><button data-c="KeyI">INVERT</button><button data-c="KeyQ">SIDE</button><button data-c="KeyT">TIME</button><button data-c="KeyY">WEATHER</button><button data-c="KeyM">SOUND</button><button data-c="KeyJ">DEMO</button><button data-c="Escape">PAUSE</button></div></div>
 <div id="card"><b></b><i></i></div>
 <div id="pz"><b>PAUSED</b><i>click to resume</i><button id="pzM">MENU</button></div>
 <div id="osm">map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>) · building heights: <a href="https://human-settlement.emergency.copernicus.eu/" target="_blank" rel="noopener">GHSL, European Commission JRC</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</div>
@@ -364,6 +365,35 @@ void main(){float r=aC.w,jet=aJ.y,vy=mix(9.,5.,jet)*mix(.7,1.2,fract(aJ.w*7.)),T
  vec3 p=aC.xyz+vec3(cos(aJ.x)*(jet*r*.55+vh*t),vy*t-4.9*t*t,sin(aJ.x)*(jet*r*.55+vh*t));
  vec4 cp=uVP*vec4(p,1.);gl_Position=cp;float sz=.85*uPx/max(cp.w,.1),br=min(1.,sz*sz/3.)*exp(-cp.w*.0003)*(1.-t/T*.6)*1.4;
  gl_PointSize=clamp(sz*2.,1.5,uMax);vC=mix(vec3(.75,.85,1.),hue(fract(uT*.04+aJ.x*.08+aC.x*.01)),uEm*.8)*br*mix(.5,1.,uEm);}`;
+/* the drone's own front arms, motors, prop blur and LEDs, seen from the camera under its nose; drawn last, in front of everything */
+const BODY_V=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec3 aK;uniform mat4 uB;uniform mat3 uNm;out vec3 vN,vK;void main(){vN=uNm*aN;vK=aK;gl_Position=uB*vec4(aP,1.);}`;
+const BODY_F=`in vec3 vN,vK;out vec4 o;uniform float uSpin,uThr,uLt,uT,uDay;uniform vec3 uLed,uLD,uLC,uAG,uAS,uVw;
+void main(){float k=vK.x;vec2 q=vK.yz;
+ if(k>7.5&&k<8.5){o=vec4(vec3(5.)*step(.93,fract(uT*.9))+.03,1.);return;}
+ if(k>3.5||k<.5){vec3 n=normalize(vN),V=-normalize(uVw),L=normalize(uLD),H=normalize(L+V),b;float sp,g;
+  if(k>8.5){b=vec3(.5,.34,.18);sp=.08;g=8.;}else if(k>6.5){b=vec3(1.,.32,.04);sp=.35;g=20.;}else if(k>5.5){b=vec3(.01,.012,.025);sp=2.;g=80.;}else if(k>4.5){b=vec3(.3,.31,.33);sp=1.2;g=40.;}else if(k>3.5){b=vec3(.6,.61,.63);sp=.5;g=28.;}else{b=vec3(.045,.045,.05);sp=.3;g=14.;}
+  vec3 sky=uAS+vec3(.03,.035,.05)*(1.-uDay),gnd=uAG+vec3(.03,.02,.012)*(1.-uDay),amb=mix(gnd,sky,.5+.5*n.y)*uLt;
+  float fr=pow(1.-abs(dot(n,V)),3.);
+  o=vec4(b*(amb+uLC*max(dot(n,L),0.))+uLC*sp*pow(max(dot(n,H),0.),g)+sky*uLt*fr*.6,1.);return;}
+ if(k>2.5){o=vec4(vec3(1.,.1,.06)*4.,1.);return;}if(k>1.5){o=vec4(uLed*4.,1.);return;}
+ if(k>.5){float r=length(q);if(r>1.)discard;float a=atan(q.y,q.x),bl=pow(.5+.5*cos(2.*(a-uSpin)),mix(6.,1.5,uThr));
+  float al=(.06+.22*bl)*smoothstep(1.,.9,r)*smoothstep(.1,.22,r)+.5*step(r,.12);o=vec4(vec3(.12,.13,.14)*uLt*(.6+.6*bl)*al,al);}}`;
+/* drone parts in its own frame (x right, y up, -z forward); arms = [[from, motor, LED kind 2 green / 3 red]]; the full drone adds the body and the camera pod */
+function droneModel(arms,full){const v=[],pt=(p,n,k,u,w)=>v.push(p[0],p[1],p[2],n[0],n[1],n[2],k,u,w),
+  quad=(a,b,c,d,k=0,uv=[[0,0],[0,0],[0,0],[0,0]])=>{const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],n=nrm(cross(e,f));[[a,0],[b,1],[c,2],[a,0],[c,2],[d,3]].forEach(([p,i])=>pt(p,n,k,uv[i][0],uv[i][1]))},
+  box=(c,h,k=0)=>{const P=(x,y,z)=>[c[0]+x*h[0],c[1]+y*h[1],c[2]+z*h[2]];for(const[a,b,cc,d]of[[[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]],[[-1,-1,1],[1,-1,1],[1,-1,-1],[-1,-1,-1]],[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1]],[[1,-1,1],[-1,-1,1],[-1,1,1],[1,1,1]],[[1,-1,-1],[1,-1,1],[1,1,1],[1,1,-1]],[[-1,-1,1],[-1,-1,-1],[-1,1,-1],[-1,1,1]]])quad(P(...a),P(...b),P(...cc),P(...d),k)};
+ for(const[A,B,led]of arms){const d=nrm([B[0]-A[0],0,B[2]-A[2]]),w=.012,h=.01,sv=[-d[2]*w,0,d[0]*w],y=B[1];
+  const C=(p,a,b)=>[p[0]+sv[0]*a,p[1]+h*b,p[2]+sv[2]*a],P4=[[1,1],[-1,1],[-1,-1],[1,-1]];
+  for(let i=0;i<4;i++){const[a1,b1]=P4[i],[a2,b2]=P4[(i+1)%4];quad(C(A,a1,b1),C(A,a2,b2),C(B,a2,b2),C(B,a1,b1))}
+  const R=.022;for(let i=0;i<10;i++){const a1=i/10*6.2832,a2=(i+1)/10*6.2832,p=(a,yy)=>[B[0]+Math.cos(a)*R,yy,B[2]+Math.sin(a)*R];quad(p(a1,y-.015),p(a2,y-.015),p(a2,y+.017),p(a1,y+.017),5);quad(p(a2,y+.017),p(a1,y+.017),[B[0],y+.017,B[2]],[B[0],y+.017,B[2]],5)}
+  const r=.13,yp=y+.023;quad([B[0]-r,yp,B[2]-r],[B[0]+r,yp,B[2]-r],[B[0]+r,yp,B[2]+r],[B[0]-r,yp,B[2]+r],1,[[-1,-1],[1,-1],[1,1],[-1,1]]);
+  const e=.012,yl=y-.017;quad([B[0]-e,yl,B[2]-e],[B[0]-e,yl,B[2]+e],[B[0]+e,yl,B[2]+e],[B[0]+e,yl,B[2]-e],led);
+  if(full){const L=[mix(A[0],B[0],.75),mix(A[1],B[1],.75)+h+.002,mix(A[2],B[2],.75)];quad([L[0]-e,L[1],L[2]-e],[L[0]+e,L[1],L[2]-e],[L[0]+e,L[1],L[2]+e],[L[0]-e,L[1],L[2]+e],led)}}
+ if(full==2){box([0,0,0],[.12,.09,.12],9);box([0,0,0],[.122,.091,.025],7);box([0,.39,0],[.004,.3,.004])}/* parcel: box, tape, then the 0.6 m rope */
+ else if(full){box([0,0,0],[.075,.03,.13],4);box([0,.045,.02],[.05,.016,.085]);box([0,.062,.02],[.052,.002,.02],7);box([0,.066,.075],[.007,.004,.007],8);
+  box([0,-.012,-.135],[.06,.018,.01],7);box([0,-.05,-.11],[.03,.025,.03]);quad([.018,-.066,-.141],[-.018,-.066,-.141],[-.018,-.034,-.141],[.018,-.034,-.141],6);
+  for(const x of[-1,1]){box([x*.05,-.06,-.07],[.005,.03,.005]);box([x*.05,-.06,.07],[.005,.03,.005]);box([x*.05,-.092,0],[.007,.004,.11])}}
+ return new Float32Array(v)}
 /* rings: a torus in its local XY plane, placed by uMod; uCol = colour and glow */
 const RING_V=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;uniform mat4 uVP,uMod;out vec3 vP,vN;void main(){vec4 w=uMod*vec4(aP,1.);vP=w.xyz;vN=mat3(uMod)*aN;gl_Position=uVP*w;}`;
 const RING_F=COMMON+`in vec3 vP,vN;out vec4 o;uniform vec4 uCol;void main(){vec3 V=uCam-vP;float d=length(V);V/=d;float fr=pow(1.-abs(dot(normalize(vN),V)),2.);o=vec4(fog(uCol.rgb*.05,uCol.rgb*uCol.a*(.6+.9*fr),d,-V),1.);}`;
@@ -703,7 +733,7 @@ function prog(v,f){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHA
 function vbuf(d,t=gl.ARRAY_BUFFER,us=gl.STATIC_DRAW){const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,d,us);return b}
 function attr(l,n,st,off){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,st,off)}
 function texP(f,w){for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,f],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,w],[gl.TEXTURE_WRAP_T,w]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
-let P,NT,vE,vB,nB,vR,nR,vPl,nPl=4,vPt,nPt,vCar,maxPt,CB,vRg,nRg,vRain;const NRAIN=6000;const TREES=[];
+let vBody,nBody=0,vDr,nDr=0,vPc,nPc=0,third=0,eyeK=1,P,NT,vE,vB,nB,vR,nR,vPl,nPl=4,vPt,nPt,vCar,maxPt,CB,vRg,nRg,vRain;const NRAIN=6000;const TREES=[];
 /* unit-height tree models: a broadleaf (rain tree, mara, mango) and a coconut palm */
 function treeModels(){const mk=()=>({v:[],i:[],n:0}),pt=(M,x,y,z,nx,ny,nz,a,b,c)=>{M.v.push(x,y,z,nx,ny,nz,a,b,c);return M.n++};
  const trunk=(M,path,rad,k)=>{const b0=M.n,m=path.length-1;path.forEach((p,i)=>{for(let j=0;j<=k;j++){const a=j/k*6.283,c=Math.cos(a),s=Math.sin(a),r=rad(i/m);pt(M,p[0]+c*r,p[1],p[2]+s*r,c,0,s,0,i/m,j/k)}});
@@ -718,7 +748,7 @@ function treeModels(){const mk=()=>({v:[],i:[],n:0}),pt=(M,x,y,z,nx,ny,nz,a,b,c)
   for(let i=0;i<5;i++){const a=b0+i*2;Pm.i.push(a,a+2,a+1,a+1,a+2,a+3)}}
  return[B,Pm]}
 function initGL(){
- P={sky:prog(FSV,SKY_F),bld:prog(BLD_V,BLD_F),gnd:prog(PL_V,GND_F),wat:prog(PL_V,WAT_F),road:prog(RD_V,RD_F),pt:prog(PT_V,PT_F),car:prog(CAR_V,PT_F),tree:prog(TREE_V,TREE_F),ring:prog(RING_V,RING_F),wire:prog(WIRE_V,WIRE_F),ft:prog(FT_V,PT_F),rain:prog(RAIN_V,RAIN_F),down:prog(FSV,DOWN_F),up:prog(FSV,UP_F),fin:prog(FSV,FIN_F),gr:prog(FSV,GR_F)};
+ P={sky:prog(FSV,SKY_F),bld:prog(BLD_V,BLD_F),gnd:prog(PL_V,GND_F),wat:prog(PL_V,WAT_F),road:prog(RD_V,RD_F),pt:prog(PT_V,PT_F),car:prog(CAR_V,PT_F),tree:prog(TREE_V,TREE_F),ring:prog(RING_V,RING_F),wire:prog(WIRE_V,WIRE_F),ft:prog(FT_V,PT_F),rain:prog(RAIN_V,RAIN_F),down:prog(FSV,DOWN_F),up:prog(FSV,UP_F),fin:prog(FSV,FIN_F),gr:prog(FSV,GR_F),body:prog(BODY_V,BODY_F)};
  maxPt=gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1];
  /* noise texture: G is R shifted by (37,17) so one fetch gives smooth 3D value noise */
  const N=256,r=new Uint8Array(N*N),d=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++)r[i]=rnd()*256;
@@ -744,6 +774,9 @@ function initGL(){
  vW=gl.createVertexArray();gl.bindVertexArray(vW);vbuf(new Float32Array(WV));attr(0,3,32,0);attr(1,3,32,12);attr(2,2,32,24);vbuf(new Uint32Array(WI),gl.ELEMENT_ARRAY_BUFFER);nW=WI.length;WV.length=WI.length=0;
  nMov=TRAINS.length*82+SHIPS.length*14+KITES.length+BOATS.length*2+2;
  vFt=gl.createVertexArray();gl.bindVertexArray(vFt);vbuf(FTB);attr(0,4,32,0);attr(1,4,32,16);MOVB=new Float32Array(nMov*7);vMov=gl.createVertexArray();gl.bindVertexArray(vMov);movBuf=vbuf(MOVB,gl.ARRAY_BUFFER,gl.DYNAMIC_DRAW);attr(0,3,28,0);attr(1,4,28,12);
+ {const b=droneModel([-1,1].map(s=>[[s*.2,.128,-.17],[s*.34,.135,-.3],2]));vBody=gl.createVertexArray();gl.bindVertexArray(vBody);vbuf(b);attr(0,3,36,0);attr(1,3,36,12);attr(2,3,36,24);nBody=b.length/9}
+ {const b=droneModel([[-1,-1],[1,-1],[-1,1],[1,1]].map(([x,z])=>[[x*.05,0,z*.07],[x*.3,.015,z*.3],z<0?2:3]),1);vDr=gl.createVertexArray();gl.bindVertexArray(vDr);vbuf(b);attr(0,3,36,0);attr(1,3,36,12);attr(2,3,36,24);nDr=b.length/9}
+ {const b=droneModel([],2);vPc=gl.createVertexArray();gl.bindVertexArray(vPc);vbuf(b);attr(0,3,36,0);attr(1,3,36,12);attr(2,3,36,24);nPc=b.length/9}
  gl.bindVertexArray(null);BM.v=BM.i=RM.v=RM.i=MASK=null;
 }
 const QPS=[{n:'LOW',q:.55,ms:0,tree:1000,dens:.35,rf:0,cars:.4,rain:.3},{n:'MEDIUM',q:.78,ms:2,tree:2200,dens:.7,rf:1,cars:.7,rain:.6},{n:'HIGH',q:1,ms:4,tree:3400,dens:1,rf:1,cars:1,rain:1}];
@@ -795,7 +828,7 @@ function traffic(dt){for(let k=0;k<nCar;k++){const c=CARS[k],R=CARP[c.r],p=R.p,c
 /* ================= camera, flight, input ================= */
 let mode=0,pos=[-2400,300,-200],vel=[0,0,0],yaw=0,pit=0,roll=0,fov=60,ta=0,TIME=0,last=0,fade=0,first=1,yawR=0,lastYaw=0,mdx=0,mdy=0,drag=0,slow=0,avg=.016;
 /* the drone: gimbal tilt, body tilt, an active flip, and how hard the motors are working */
-let gim=0,boost=0,tP=0,tR=0,flipK='',flipT=0,thrust=.5,osdT=0;const TCH={fw:0,sd:0,yaw:0,ud:0},ACC=[0,0,0];
+let fpA=0,frA=0,gim=0,boost=0,tP=0,tR=0,flipK='',flipT=0,thrust=.5,osdT=0;const TCH={fw:0,sd:0,yaw:0,ud:0},ACC=[0,0,0];
 /* battery (V switches it off): drains with thrust and boost, refills hovering on a helipad; empty = the drone drops, then respawns on the nearest pad */
 let BAT=100,batOn=1,charging=0,deadT=0,beepT=0;const WIND=[0,0,0];
 const nearestPad=()=>{let b=null,bd=1e9;for(const P of PADS){const d=Math.hypot(P.x-pos[0],P.z-pos[2]);if(d<bd){bd=d;b=P}}return b&&{P:b,d:bd}};
@@ -898,9 +931,9 @@ function spots(A){if(A.s)return A.s;const c=[];
 const unlocked=()=>AREAS.filter(A=>DEL.earned>=A.at&&spots(A).drops.length);
 function newJob(){const U=unlocked();if(!U.length)return;const A=U[Math.random()*U.length|0],S=spots(A),k=Math.random()*S.drops.length|0,id=AREAS.indexOf(A)+'-'+k;
  let gh=null;try{gh=JSON.parse(localStorage.getItem('colomboG_'+id))}catch(e){}if(!Array.isArray(gh)||gh.length%3||!gh.every(isFinite))gh=null;
- JOB={id,area:A.n,a:S.dep,b:S.drops[k],d:Math.hypot(S.drops[k][0]-S.dep[0],S.drops[k][2]-S.dep[2]),ph:0,t:0,nf:0,rt:0,trk:[],gh};COURSE=[];ping(660)}
+ JOB={id,area:A.n,a:S.dep,b:S.drops[k],d:Math.hypot(S.drops[k][0]-S.dep[0],S.drops[k][2]-S.dep[2]),ph:0,t:0,nf:0,rt:0,trk:[],gh,o:[0,0],ov:[0,0]};COURSE=[];ping(660)}
 function jobStep(dt){const J=JOB;if(!J||J.done)return;const Q=J.ph?J.b:J.a;
- if(J.ph){J.t+=dt;if(pos[1]>CAP)J.nf+=dt;if((J.rt+=dt)>=.1){J.rt=0;J.trk.push(...pos.map(v=>Math.round(v*10)/10))}}
+ if(J.ph){J.t+=dt;{const o=J.o,v=J.ov;for(let i=0;i<2;i++){v[i]+=(-16*o[i]-ACC[i*2]-1.5*v[i])*dt;o[i]=clamp(o[i]+v[i]*dt,-.4,.4)}}if(pos[1]>CAP)J.nf+=dt;if((J.rt+=dt)>=.1){J.rt=0;J.trk.push(...pos.map(v=>Math.round(v*10)/10))}}
  if(Math.hypot(pos[0]-Q[0],pos[2]-Q[2])<2.6&&pos[1]<Q[1]+2.5&&Math.hypot(...vel)<6){
   if(!J.ph){J.ph=1;ping(880);return}
   const par=J.d/12+12,pay=Math.max(20,Math.round((40+J.d*.15)*clamp(par/J.t,.5,1.5)-J.nf*5)),n0=unlocked().length,best=!(DEL.best[J.id]<=J.t);
@@ -950,7 +983,7 @@ function update(dt){if(mode==3){demoStep(dt);return}
   tP+=(-Math.atan(af)*.55-cf*.1-tP)*ke;tR+=(Math.atan(ar)*.55+crr*.1-tR)*ke;
   thrust+=(clamp(.5+.3*ud+.35*Math.hypot(ACC[0],ACC[2])/ac+Math.hypot(tP,tR)*.4,.2,1)-thrust)*(1-Math.exp(-dt*8));
   /* flips: a full turn about the roll or pitch axis, with a hop to keep height */
-  let fr=0,fp=0;if(flipK){flipT+=dt/.55;if(flipT>=1){flipK='';flipT=0}else{const a=6.2832*flipT*flipT*(3-2*flipT);if(flipK=='r')fr=a;else fp=a;thrust=1}}
+  let fr=0,fp=0;fpA=frA=0;if(flipK){flipT+=dt/.55;if(flipT>=1){flipK='';flipT=0}else{const a=6.2832*flipT*flipT*(3-2*flipT);if(flipK=='r')fr=a;else fp=a;fpA=fp;frA=fr;thrust=1}}
   /* a hovering drone is never quite still */
   const wb=.012*Math.sin(TIME*1.7)+.008*Math.sin(TIME*3.1);
   /* battery: charge on a pad, drain otherwise, respawn after a crash-landing with an empty pack */
@@ -1007,7 +1040,7 @@ addEventListener('keydown',e=>{if(e.repeat)return;const c=e.code;K[c]=1;lit(c,1)
  else if(c=='KeyQ'){if(mode==0)fly();attT=attT==Math.PI/2?0:Math.PI/2}
  else if(c=='KeyE'){if(mode==0)fly();attT=attT==-Math.PI/2?0:-Math.PI/2}
  else if(c=='KeyB'){noMusic^=1;if(MU)MU.gain.setTargetAtTime(noMusic?0:1,AC.currentTime,.3);sw()}
- else if(/^Digit[1-3]$/.test(c)){Q=[.55,.78,1][c[5]-1];resize()}
+ else if(c=='Digit3'){third^=1;if(mode!=1)fly()}
  else if(/^(Key[WASD]|Arrow|Space)/.test(c)){if(mode==0)fly();if(c=='Space'||c[0]=='A')e.preventDefault()}});
 addEventListener('keyup',e=>{K[e.code]=0;lit(e.code,0)});addEventListener('blur',()=>{for(const k in K){K[k]=0;lit(k,0)}drag=0});
 cv.addEventListener('mousedown',()=>{drag=1;fly();if(cv.requestPointerLock)try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}});
@@ -1083,22 +1116,31 @@ function render(now){
   $('oR').innerHTML=np?`<span style="color:#ff9a5c">LOW BATTERY · PAD ${np.d.toFixed(0)} m</span><i style="transform:rotate(${(Math.atan2(np.P.x-pos[0],-(np.P.z-pos[2]))-yaw)*57.3}deg)">▲</i>`:batOn&&BAT<=0?'BATTERY EMPTY · respawning on the nearest pad':JOB&&mode==1?jobText(tm,(x,z)=>`<i style="transform:rotate(${(Math.atan2(x-pos[0],-(z-pos[2]))-yaw)*57.3}deg)">▲</i>`):!COURSE.length?(cMsg>TIME?'no gaps nearby · fly over the city and press G again':''):cDone?(mode==3?`ALL ${COURSE.length} RINGS · ${tm(cDone)}`:`TRIAL DONE · ${tm(cDone)} · G for a new one`):`RING ${cur+1} / ${COURSE.length} · ${tm(TIME-cT0)} · ${Math.hypot(c.x-pos[0],c.y-pos[1],c.z-pos[2]).toFixed(0)} m<i style="transform:rotate(${(Math.atan2(c.x-pos[0],-(c.z-pos[2]))-yaw)*57.3}deg)">▲</i>`}
  if((mode==1||mode==3)&&(osdT+=dt)>.1){osdT=0;const hd=((yaw*57.296)%360+360)%360,bc=BAT<15?'#ff4a3c':BAT<30?'#ffb35c':'#5dff9b';
   $('oBat').innerHTML=batOn?`BAT<i><b style="width:${BAT}%;background:${bc}"></b></i>${BAT.toFixed(0)}%${charging?'  CHARGING':''}`:'';$('oA').textContent=`ALT ${pos[1].toFixed(0)} m   VS ${vel[1].toFixed(1)} m/s   WIND ${Math.hypot(WIND[0],WIND[2]).toFixed(0)} m/s`;$('oB').textContent=`SPD ${(Math.hypot(vel[0],vel[2])*3.6).toFixed(0)} km/h   HDG ${hd.toFixed(0).padStart(3,'0')}°`;$('oM').textContent=(boost>1.5?'BOOST':'NORMAL')+(attT==Math.PI?'   INVERTED':attT>0?'   KNIFE-EDGE LEFT':attT<0?'   KNIFE-EDGE RIGHT':'')+`   GIMBAL ${(gim*57.296).toFixed(0)}°`}
- const u0=cross(Rv,F),cr=Math.cos(roll),sr=Math.sin(roll),r=[0,1,2].map(i=>Rv[i]*cr+u0[i]*sr),up=[0,1,2].map(i=>u0[i]*cr-Rv[i]*sr);
- const th=Math.tan(fov*Math.PI/360),asp=W/H,n=pos[1]<150?.15:1.5,fa=60000;
+ /* third person (3): the camera hangs 1.9 m behind and 0.55 m above, level with the horizon, and moves in when a wall is in the way */
+ let eye=pos,Fv=F,rl=roll;eyeK=1;
+ if(third&&mode==1){Fv=[Math.sin(yaw)*Math.cos(gim),Math.sin(gim),-Math.cos(yaw)*Math.cos(gim)];rl=0;const bk=[-Fv[0]*1.9,-Fv[1]*1.9+.55,-Fv[2]*1.9];
+  for(let t=.15;t<=1.001;t+=.15)if(blocked([pos[0]+bk[0]*t,pos[1]+bk[1]*t,pos[2]+bk[2]*t])){eyeK=t-.15;break}eye=pos.map((v,i)=>v+bk[i]*eyeK)}
+ const u0=cross(Rv,Fv),cr=Math.cos(rl),sr=Math.sin(rl),r=[0,1,2].map(i=>Rv[i]*cr+u0[i]*sr),up=[0,1,2].map(i=>u0[i]*cr-Rv[i]*sr);
+ const th=Math.tan(fov*Math.PI/360),asp=W/H,n=eye[1]<150?.15:1.5,fa=60000;
  VP=mul4([1/(th*asp),0,0,0,0,1/th,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0],
-  [r[0],up[0],-F[0],0,r[1],up[1],-F[1],0,r[2],up[2],-F[2],0,-(r[0]*pos[0]+r[1]*pos[1]+r[2]*pos[2]),-(up[0]*pos[0]+up[1]*pos[1]+up[2]*pos[2]),F[0]*pos[0]+F[1]*pos[1]+F[2]*pos[2],1]);
- cR=r.map(v=>v*th*asp);cU=up.map(v=>v*th);cF=F;cam.set(pos);
+  [r[0],up[0],-Fv[0],0,r[1],up[1],-Fv[1],0,r[2],up[2],-Fv[2],0,-(r[0]*eye[0]+r[1]*eye[1]+r[2]*eye[2]),-(up[0]*eye[0]+up[1]*eye[1]+up[2]*eye[2]),Fv[0]*eye[0]+Fv[1]*eye[1]+Fv[2]*eye[2],1]);
+ cR=r.map(v=>v*th*asp);cU=up.map(v=>v*th);cF=Fv;cam.set(eye);
  if(wG){const s=Math.hypot(vel[0],vel[1],vel[2]);DG.gain.setTargetAtTime((mode==1||mode==3)&&!noDrone&&!(batOn&&BAT<=0)?.005+.004*thrust:0,AC.currentTime,.15);for(const[o,m]of MOT)o.frequency.setTargetAtTime((150+150*thrust)*m,AC.currentTime,.06);wG.gain.setTargetAtTime(.02+Math.min(1,s/300)*.13,AC.currentTime,.3);wF.frequency.setTargetAtTime(240+s*3,AC.currentTime,.3)}
  tex(0,NT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.depthMask(true);
  /* the skyline mirrored in the sea and the lake: the buildings again, flipped about y = 0, at half size */
- {const V0=VP;VP=mul4(V0,[1,0,0,0,0,-1,0,0,0,0,1,0,0,0,0,1]);cam[1]=-pos[1];CLP=-.05;
+ {const V0=VP;VP=mul4(V0,[1,0,0,0,0,-1,0,0,0,0,1,0,0,0,0,1]);cam[1]=-eye[1];CLP=-.05;
   gl.bindFramebuffer(gl.FRAMEBUFFER,FB.rf.f);gl.viewport(0,0,FB.rf.w,FB.rf.h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.frontFace(gl.CW);use(P.bld);gl.bindVertexArray(vB);if(!LI.skip.rf&&QP().rf)gl.drawElements(gl.TRIANGLES,nB,gl.UNSIGNED_INT,0);
-  gl.frontFace(gl.CCW);gl.disable(gl.CULL_FACE);gl.disable(gl.DEPTH_TEST);VP=V0;cam[1]=pos[1];CLP=-1e9}
+  gl.frontFace(gl.CCW);gl.disable(gl.CULL_FACE);gl.disable(gl.DEPTH_TEST);VP=V0;cam[1]=eye[1];CLP=-1e9}
  /* scene */
  gl.bindFramebuffer(gl.FRAMEBUFFER,FB.ms);gl.viewport(0,0,W,H);gl.clear(gl.DEPTH_BUFFER_BIT);
  u=use(P.sky);gl.uniform1f(u.uPA,1.2/H);tri();
  gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);use(P.bld);gl.bindVertexArray(vB);gl.drawElements(gl.TRIANGLES,nB,gl.UNSIGNED_INT,0);gl.disable(gl.CULL_FACE);
+ /* the drone itself in third person: full lean, flips and knife-edge; hidden when the camera is pushed right up against it */
+ if(third&&mode==1&&eyeK>.3){const bp=tP+fpA,br=tR+frA+att,cy=Math.cos(yaw),sy=Math.sin(yaw),c1=Math.cos(bp),s1=Math.sin(bp),c2=Math.cos(br),s2=Math.sin(br);
+  const M=mul4(mul4([cy,0,sy,0,0,1,0,0,-sy,0,cy,0,pos[0],pos[1],pos[2],1],[1,0,0,0,0,c1,s1,0,0,-s1,c1,0,0,0,0,1]),[c2,s2,0,0,-s2,c2,0,0,0,0,1,0,0,0,0,1]);
+  u=use(P.body);gl.uniformMatrix4fv(u.uB,false,mul4(VP,M));gl.uniformMatrix3fv(u.uNm,false,[M[0],M[1],M[2],M[4],M[5],M[6],M[8],M[9],M[10]]);gl.uniform1f(u.uSpin,TIME*(60+90*thrust));gl.uniform1f(u.uThr,thrust);gl.uniform1f(u.uLt,mix(1.6,3.5,ENV.day)*(1+.5*ENV.dusk));gl.uniform3f(u.uLed,.15,1,.4);gl.uniform3fv(u.uVw,Fv);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(vDr);gl.drawArrays(gl.TRIANGLES,0,nDr);gl.disable(gl.BLEND)}
  /* trees: only cells within 3.4 km and not behind the camera */
  /* the ring course: the next ring bright and pulsing, the few after it dim */
  if(COURSE.length&&!cDone){u=use(P.ring);gl.bindVertexArray(vRg);for(let k=cur;k<Math.min(cur+5,COURSE.length);k++){const c=COURSE[k],r=c.r;
@@ -1119,7 +1161,18 @@ function render(now){
  u=use(P.ft);gl.uniform1f(u.uPx,H/(2*th));gl.uniform1f(u.uMax,maxPt);gl.bindVertexArray(vFt);gl.drawArrays(gl.POINTS,0,nFt);
  u=use(P.car);gl.uniform1f(u.uPx,H/(2*th));gl.uniform1f(u.uMax,maxPt);gl.bindVertexArray(vCar);gl.drawArrays(gl.POINTS,0,Math.floor(nCar*QP().cars)*3);
  if(ENV.rain>.01){u=use(P.rain);gl.uniform3f(u.uWind,WIND[0]*.6,0,WIND[2]*.6);gl.bindVertexArray(vRain);gl.drawArrays(gl.LINES,0,Math.floor(NRAIN*QP().rain)*2)}
+ if(mode==1&&JOB){const J=JOB,hang=J.ph&&!J.done;let M;gl.disable(gl.BLEND);gl.depthMask(true);
+  if(hang){const o=J.o,h=Math.sqrt(.36-o[0]*o[0]-o[1]*o[1]),up=nrm([-o[0],h,-o[1]]),X=nrm(cross(up,[-Math.sin(yaw),0,Math.cos(yaw)])),Z=cross(X,up);
+   M=[...X,0,...up,0,...Z,0,pos[0]+o[0]-up[0]*.09,pos[1]-.1-h-up[1]*.09,pos[2]+o[1]-up[2]*.09,1]}
+  else{const Q=J.done?J.b:J.a;M=[1,0,0,0,0,1,0,0,0,0,1,0,Q[0],.09,Q[2],1]}
+  u=use(P.body);gl.uniformMatrix4fv(u.uB,false,mul4(VP,M));gl.uniformMatrix3fv(u.uNm,false,[M[0],M[1],M[2],M[4],M[5],M[6],M[8],M[9],M[10]]);gl.uniform1f(u.uLt,mix(1.6,3.5,ENV.day)*(1+.5*ENV.dusk));gl.uniform3fv(u.uVw,Fv);
+  gl.bindVertexArray(vPc);gl.drawArrays(gl.TRIANGLES,0,hang?nPc:72)}
  gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
+ /* the drone's own arms: the gimbal keeps the camera level, so they show part of the body's extra lean (30% of pitch, 35% of roll) */
+ if(mode==1&&!third&&!ui.classList.contains('hide')){const bp=tP*.3,br=tR*.35,c1=Math.cos(bp),s1=Math.sin(bp),c2=Math.cos(br),s2=Math.sin(br),n0=.01,f0=10;
+  const Rm=[c2,s2,0,0,-s2*c1,c2*c1,s1,0,s2*s1,-c2*s1,c1,0,0,0,0,1],Pm=[1/(th*asp),0,0,0,0,1/th,0,0,0,0,(f0+n0)/(n0-f0),-1,0,0,2*f0*n0/(n0-f0),0];
+  u=use(P.body);gl.uniformMatrix4fv(u.uB,false,mul4(Pm,Rm));{const R=nrm(cR),U=nrm(cU),Nm=[];for(let j=0;j<3;j++)for(let i=0;i<3;i++)Nm.push(R[i]*Rm[j*4]+U[i]*Rm[j*4+1]-cF[i]*Rm[j*4+2]);gl.uniformMatrix3fv(u.uNm,false,Nm)}gl.uniform3fv(u.uVw,cF);gl.uniform1f(u.uSpin,TIME*(60+90*thrust));gl.uniform1f(u.uThr,thrust);gl.uniform1f(u.uLt,mix(.5,3.5,ENV.day)*(1+.5*ENV.dusk));
+  gl.uniform3f(u.uLed,.15,1,.4);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(vBody);gl.drawArrays(gl.TRIANGLES,0,nBody);gl.disable(gl.BLEND)}
  if(MS){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,FB.ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,FB.scene.f);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST)}
  /* light shafts from the moon at quarter size */
  {const m=[pos[0]+LZ[0]*1e3,pos[1]+LZ[1]*1e3,pos[2]+LZ[2]*1e3],cw=VP[3]*m[0]+VP[7]*m[1]+VP[11]*m[2]+VP[15],mx=(VP[0]*m[0]+VP[4]*m[1]+VP[8]*m[2]+VP[12])/cw,my=(VP[1]*m[0]+VP[5]*m[1]+VP[9]*m[2]+VP[13])/cw;
