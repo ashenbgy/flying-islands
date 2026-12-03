@@ -795,7 +795,7 @@ function traffic(dt){for(let k=0;k<nCar;k++){const c=CARS[k],R=CARP[c.r],p=R.p,c
 /* ================= camera, flight, input ================= */
 let mode=0,pos=[-2400,300,-200],vel=[0,0,0],yaw=0,pit=0,roll=0,fov=60,ta=0,TIME=0,last=0,fade=0,first=1,yawR=0,lastYaw=0,mdx=0,mdy=0,drag=0,slow=0,avg=.016;
 /* the drone: gimbal tilt, body tilt, an active flip, and how hard the motors are working */
-let gim=0,boost=0,tP=0,tR=0,flipK='',flipT=0,thrust=.5,osdT=0;const TCH={fw:0,sd:0,yaw:0,ud:0};
+let gim=0,boost=0,tP=0,tR=0,flipK='',flipT=0,thrust=.5,osdT=0;const TCH={fw:0,sd:0,yaw:0,ud:0},ACC=[0,0,0];
 /* battery (V switches it off): drains with thrust and boost, refills hovering on a helipad; empty = the drone drops, then respawns on the nearest pad */
 let BAT=100,batOn=1,charging=0,deadT=0,beepT=0;const WIND=[0,0,0];
 const nearestPad=()=>{let b=null,bd=1e9;for(const P of PADS){const d=Math.hypot(P.x-pos[0],P.z-pos[2]);if(d<bd){bd=d;b=P}}return b&&{P:b,d:bd}};
@@ -927,13 +927,17 @@ function update(dt){if(mode==3){demoStep(dt);return}
   /* easy controls: mouse looks, W/S fly where you look, A/D slide, arrows turn, Q/E knife-edge, Space/Shift up and down; holding W builds speed */
   const dead=batOn&&BAT<=0,tn=dead?0:clamp((K.ArrowRight?1:0)-(K.ArrowLeft?1:0)+TCH.yaw,-1,1);
   att+=(attT-att)*(1-Math.exp(-dt*5));const inv=Math.cos(att)<-.2?-1:1;
-  yaw+=inv*(mdx*.0022+tn*dt*1.5);gim=clamp(gim-inv*mdy*.0022+((K.ArrowUp?1:0)-(K.ArrowDown?1:0))*dt*.9,-1.5,.6);mdx=mdy=0;
+  /* the mouse turns at once; keys and the stick spin the drone up and down like real motors */
+  yawR+=(tn*1.6-yawR)*(1-Math.exp(-dt*7));yaw+=inv*(mdx*.0022+yawR*dt);gim=clamp(gim-inv*mdy*.0022+((K.ArrowUp?1:0)-(K.ArrowDown?1:0))*dt*.9,-1.5,.6);mdx=mdy=0;
   const fw=dead?0:clamp((K.KeyW?1:0)-(K.KeyS?1:0)+TCH.fw,-1,1),sd=dead?0:inv*clamp((K.KeyD?1:0)-(K.KeyA?1:0)+TCH.sd,-1,1),ud=dead?0:clamp((K.Space?1:0)-(K.ShiftLeft||K.ShiftRight?1:0)+TCH.ud,-1,1);
   boost=fw>0?boost+dt:Math.max(0,boost-dt*3);const bs=clamp((boost-.8)/2.2,0,1),vh=16+54*bs*bs*(3-2*bs),vv=9,ac=12+22*bs;
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cg=Math.cos(gim),sg=Math.sin(gim),fx=sy,fz=-cy,rx=cy,rz=sy;
   const tv=[(fx*cg*fw+rx*sd*.7)*vh,sg*fw*vh+ud*vv,(fz*cg*fw+rz*sd*.7)*vh];
-  let dx=tv[0]-vel[0],dz=tv[2]-vel[2];const dl=Math.hypot(dx,dz),mx=ac*dt;if(dl>mx){dx*=mx/dl;dz*=mx/dl}
-  vel[0]+=dx;vel[2]+=dz;vel[1]+=clamp(tv[1]-vel[1],-ac*dt,ac*dt);
+  /* like a real quadcopter: it leans to accelerate, the lean takes ~0.15 s to build and to level out, and drag eases it to a stop.
+     ka is how hard it chases the stick, la how quickly the lean follows; with an empty battery the motors give nothing */
+  if(dead)ACC.fill(0);else{let ax=(tv[0]-vel[0])*2.4,az=(tv[2]-vel[2])*2.4;const al=Math.hypot(ax,az);if(al>ac){ax*=ac/al;az*=ac/al}
+   const la=1-Math.exp(-dt/.15);ACC[0]+=(ax-ACC[0])*la;ACC[2]+=(az-ACC[2])*la;ACC[1]+=(clamp((tv[1]-vel[1])*2.5,-ac,ac)-ACC[1])*(1-Math.exp(-dt/.2))}
+  for(let i=0;i<3;i++)vel[i]+=ACC[i]*dt;
   const tb=windStep(dt),T=TIME,tu=[Math.sin(T*2.3+pos[2]*.05)+.5*Math.sin(T*5.1),.5*Math.sin(T*1.9+pos[0]*.04),Math.cos(T*2.7+pos[0]*.03)+.5*Math.cos(T*4.3)];
   for(let i=0;i<3;i++)vel[i]+=tu[i]*tb*2.4*dt;tR+=tu[0]*tb*.03*dt*10;
   if(dead){vel[1]-=9.8*dt;vel[0]*=1-dt*.3;vel[2]*=1-dt*.3}
@@ -941,9 +945,10 @@ function update(dt){if(mode==3){demoStep(dt);return}
   collide();ringCheck(pp);jobStep(dt);if(pos[1]>2500){pos[1]=2500;vel[1]=Math.min(vel[1],0)}
   const ro=Math.hypot(pos[0],pos[2]);if(ro>12000){pos[0]*=12000/ro;pos[2]*=12000/ro}
   /* the body tilts with acceleration and cruise speed; the gimbal soaks up most of it */
-  const af=(dx*fx+dz*fz)/Math.max(mx,1e-6),ar=(dx*rx+dz*rz)/Math.max(mx,1e-6),cf=(vel[0]*fx+vel[2]*fz)/vh,crr=(vel[0]*rx+vel[2]*rz)/vh,ke=1-Math.exp(-dt*6);
-  tP+=((dl>1e-4?-af*.3:0)-cf*.15-tP)*ke;tR+=((dl>1e-4?ar*.3:0)+crr*.15-tR)*ke;
-  thrust+=(clamp(.5+.3*ud+.25*(dl/Math.max(mx,1e-6))*Math.min(1,dl*20)+Math.hypot(tP,tR)*.4,.2,1)-thrust)*(1-Math.exp(-dt*8));
+  /* body lean = the angle a quadcopter needs for this acceleration, plus a little into the drag at cruise */
+  const af=(ACC[0]*fx+ACC[2]*fz)/9.8,ar=(ACC[0]*rx+ACC[2]*rz)/9.8,cf=(vel[0]*fx+vel[2]*fz)/vh,crr=(vel[0]*rx+vel[2]*rz)/vh,ke=1-Math.exp(-dt*10);
+  tP+=(-Math.atan(af)*.55-cf*.1-tP)*ke;tR+=(Math.atan(ar)*.55+crr*.1-tR)*ke;
+  thrust+=(clamp(.5+.3*ud+.35*Math.hypot(ACC[0],ACC[2])/ac+Math.hypot(tP,tR)*.4,.2,1)-thrust)*(1-Math.exp(-dt*8));
   /* flips: a full turn about the roll or pitch axis, with a hop to keep height */
   let fr=0,fp=0;if(flipK){flipT+=dt/.55;if(flipT>=1){flipK='';flipT=0}else{const a=6.2832*flipT*flipT*(3-2*flipT);if(flipK=='r')fr=a;else fp=a;thrust=1}}
   /* a hovering drone is never quite still */
@@ -978,7 +983,7 @@ $('pz').addEventListener('click',e=>{if(e.target.id=='pzM')home();else resume()}
 function home(){if(paused)unpause();mode=0;ui.classList.remove('fly');$('osd').classList.remove('on');for(const k in K){K[k]=0;lit(k,0)}if(document.pointerLockElement)document.exitPointerLock()}
 /* Chrome spends the first Esc on releasing the mouse and never reports the key, so losing the lock also means pause */
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&mode==1)pause()});
-function fly(){if(mode!=1){mode=1;lastYaw=yaw;yawR=0;gim=clamp(pit,-1.5,.45);vel=[0,0,0];tP=tR=0}$('osd').classList.add('on');ui.classList.add('fly');audio()}
+function fly(){if(mode!=1){mode=1;lastYaw=yaw;yawR=0;gim=clamp(pit,-1.5,.45);vel=[0,0,0];ACC.fill(0);tP=tR=0}$('osd').classList.add('on');ui.classList.add('fly');audio()}
 /* light up the key in the on-screen panel while it is held */
 const lit=(c,on)=>{const b=document.querySelector(`#keys b[data-k="${c=='ShiftRight'?'ShiftLeft':c}"]`);if(b)b.classList.toggle('on',on)};
 addEventListener('keydown',e=>{if(e.repeat)return;const c=e.code;K[c]=1;lit(c,1);
