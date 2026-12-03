@@ -25,6 +25,10 @@ h1{margin:0 -.42em 0 0;font:200 clamp(28px,4.6vw,66px)/1 ui-sans-serif,-apple-sy
 #keys{position:fixed;left:14px;top:50%;transform:translateY(-50%);padding:6px 8px;border-radius:8px;background:rgba(4,8,20,.3);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);text-align:left;font-size:10px;color:#e8eefc;line-height:1}
 #keys .r{margin:3px 0;white-space:nowrap}
 #keys b{display:inline-block;min-width:13px;padding:2px 4px;margin-right:2px;border:1px solid rgba(255,255,255,.3);border-bottom-width:2px;border-radius:4px;background:rgba(255,255,255,.05);font-weight:600;text-align:center;transition:background .08s,color .08s,opacity .2s}
+#keys:not(.all) .m{display:none}
+#keys h4{margin:7px 0 3px;font:700 9px/1 ui-sans-serif,Arial,sans-serif;letter-spacing:.2em;color:#ffb35c;opacity:.8}#keys h4:first-child{margin-top:2px}
+/* while flying the panel fades after 10 s */
+#keys{transition:opacity .4s}#ui.fly #keys{opacity:.3;transition:opacity 1.5s 10s}
 #keys b.on{background:#ffb35c;border-color:#ffb35c;color:#1a0f00}
 #keys b.off{opacity:.35;text-decoration:line-through}
 #keys span{opacity:.7;margin:0 7px 0 2px}
@@ -73,25 +77,30 @@ body.touch #osd .tc{top:12px;font-size:11px}
 <canvas id="c"></canvas>
 <div id="ui"><div id="tt"><svg id="dr" viewBox="0 0 140 140" aria-hidden="true"><defs><radialGradient id="pg"><stop offset="0" stop-color="#ffd9a8" stop-opacity=".6"/><stop offset=".65" stop-color="#ffb35c" stop-opacity=".2"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient><linearGradient id="bdy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9cc"/><stop offset="1" stop-color="#ff9a3c"/></linearGradient></defs><path d="M36 36L104 104M104 36L36 104" stroke="#ffe3bf" stroke-width="7" stroke-linecap="round"/><circle class="gl" cx="30" cy="30" r="27" fill="url(#pg)" style="animation-delay:0s"/><g class="rt"><circle cx="30" cy="30" r="21" fill="none" stroke="#ffe3bf" stroke-width="2" stroke-dasharray="16 9" opacity=".8"/><path d="M9 30H51" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="30" cy="30" r="4" fill="#ffe3bf"/><circle class="gl" cx="110" cy="30" r="27" fill="url(#pg)" style="animation-delay:0.4s"/><g class="rt"><circle cx="110" cy="30" r="21" fill="none" stroke="#ffe3bf" stroke-width="2" stroke-dasharray="16 9" opacity=".8"/><path d="M89 30H131" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="110" cy="30" r="4" fill="#ffe3bf"/><circle class="gl" cx="30" cy="110" r="27" fill="url(#pg)" style="animation-delay:0.8s"/><g class="rt"><circle cx="30" cy="110" r="21" fill="none" stroke="#ffe3bf" stroke-width="2" stroke-dasharray="16 9" opacity=".8"/><path d="M9 110H51" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="30" cy="110" r="4" fill="#ffe3bf"/><circle class="gl" cx="110" cy="110" r="27" fill="url(#pg)" style="animation-delay:1.2s"/><g class="rt"><circle cx="110" cy="110" r="21" fill="none" stroke="#ffe3bf" stroke-width="2" stroke-dasharray="16 9" opacity=".8"/><path d="M89 110H131" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="110" cy="110" r="4" fill="#ffe3bf"/><rect x="48" y="46" width="44" height="48" rx="14" fill="url(#bdy)"/><circle cx="70" cy="80" r="8" fill="#0b1226" stroke="#ffe3bf" stroke-width="2"/><circle cx="67.5" cy="77.5" r="2.2" fill="#fff"/><circle class="led" cx="47" cy="47" r="3.5" fill="#3dff8a"/><circle class="led" cx="93" cy="47" r="3.5" fill="#3dff8a"/><circle class="led" cx="47" cy="93" r="3.5" fill="#ff3b30" style="animation-delay:.45s"/><circle class="led" cx="93" cy="93" r="3.5" fill="#ff3b30" style="animation-delay:.45s"/></svg>
 <h1>COLOMBO</h1><div id="sub">a night drone flight over the real city</div><div id="go">building the city</div></div>
-<div id="keys">
+<div id="keys" class="all">
+<h4>FLY</h4>
 <div class="r"><b>Click</b><span>fly</span><b data-k="Escape">Esc</b><span>pause</span></div>
-<div class="r"><b>Mouse</b><span>look</span><b data-k="ArrowUp">↑</b><b data-k="ArrowDown">↓</b><span>tilt</span></div>
-<div class="r"><b data-k="KeyW">W</b><b data-k="KeyS">S</b><span>move · hold W faster</span></div>
-<div class="r"><b data-k="KeyA">A</b><b data-k="KeyD">D</b><span>slide</span><b data-k="KeyR">R</b><b data-k="KeyF">F</b><span>flip</span></div>
+<div class="r"><b data-k="KeyW">W</b><b data-k="KeyA">A</b><b data-k="KeyS">S</b><b data-k="KeyD">D</b><span>move · hold W faster</span></div>
+<div class="r"><b>Mouse</b><span>look</span></div>
 <div class="r"><b data-k="Space">Space</b><span>up</span><b data-k="ShiftLeft">Shift</b><span>down</span></div>
-<div class="r"><b data-k="ArrowLeft">←</b><b data-k="ArrowRight">→</b><b data-k="KeyQ">Q</b><b data-k="KeyE">E</b><span>turn</span></div>
-<div class="r"><b data-k="KeyM">M</b><span>sound</span><b data-k="KeyN">N</b><span>drone</span><b data-k="KeyB">B</b><span>music</span></div>
-<div class="r"><b data-k="KeyI">I</b><span>upside down</span><b data-k="KeyK">K</b><b data-k="KeyL">L</b><span>sideways left / right</span></div>
-<div class="r"><b data-k="KeyJ">J</b><span>demo flight · watch an adventure run</span></div>
-<div class="r"><b data-k="KeyG">G</b><span>time trial · race through the rings</span></div>
-<div class="r"><b data-k="KeyT">T</b><span id="sT">night</span><b data-k="KeyY">Y</b><span id="sY">calm</span><b data-k="KeyP">P</b><span id="sP">high</span></div>
-<div class="r"><b data-k="KeyV">V</b><span id="sV">battery on</span></div>
-<div class="r"><b data-k="KeyC">C</b><span>cinematic</span><b data-k="KeyH">H</b><span>hide</span></div>
+<div class="r m"><b data-k="ArrowLeft">←</b><b data-k="ArrowRight">→</b><span>turn</span><b data-k="ArrowUp">↑</b><b data-k="ArrowDown">↓</b><span>tilt</span></div>
+<h4>PLAY</h4>
+<div class="r"><b data-k="KeyX">X</b><span>delivery · earn Rs, unlock areas</span></div>
+<div class="r"><b data-k="KeyG">G</b><span>time trial</span><b data-k="KeyJ">J</b><span>demo flight</span></div>
+<div class="r m"><b data-k="KeyC">C</b><span>cinematic flyover</span></div>
+<h4 class="m">TRICKS</h4>
+<div class="r m"><b data-k="KeyR">R</b><b data-k="KeyF">F</b><span>flip</span><b data-k="KeyI">I</b><span>upside down</span></div>
+<div class="r m"><b data-k="KeyQ">Q</b><b data-k="KeyE">E</b><span>sideways left / right</span></div>
+<h4 class="m">SETTINGS</h4>
+<div class="r m"><b data-k="KeyT">T</b><span id="sT">night</span><b data-k="KeyY">Y</b><span id="sY">calm</span><b data-k="KeyP">P</b><span id="sP">high</span></div>
+<div class="r m"><b data-k="KeyM">M</b><span>sound</span><b data-k="KeyN">N</b><span>drone</span><b data-k="KeyB">B</b><span>music</span></div>
+<div class="r m"><b data-k="KeyV">V</b><span id="sV">battery on</span><b data-k="KeyH">H</b><span>hide</span></div>
+<div class="r"><b data-k="Slash">?</b><span>short / full list</span></div>
 </div></div>
 <div id="osd"><canvas id="mm"></canvas><div class="tl rec">REC</div><div class="bt" id="oBat"></div><div class="tr" id="oM">NORMAL</div><div class="tc" id="oR"></div><div class="x"></div><div class="bl" id="oA"></div><div class="br" id="oB"></div></div>
 <div id="cred">created by ashenbgy</div>
 <div id="touch"><div class="stick" id="stL"><span>move</span><div class="kn"></div></div><div class="stick" id="stR"><span>turn · up / down</span><div class="kn"></div></div>
-<div id="tb"><button data-c="KeyG">TRIAL</button><button data-c="KeyR">FLIP</button><button data-c="KeyI">INVERT</button><button data-c="KeyK">SIDE</button><button data-c="KeyT">TIME</button><button data-c="KeyY">WEATHER</button><button data-c="KeyM">SOUND</button><button data-c="KeyJ">DEMO</button><button data-c="Escape">PAUSE</button></div></div>
+<div id="tb"><button data-c="KeyG">TRIAL</button><button data-c="KeyX">DELIVER</button><button data-c="KeyR">FLIP</button><button data-c="KeyI">INVERT</button><button data-c="KeyQ">SIDE</button><button data-c="KeyT">TIME</button><button data-c="KeyY">WEATHER</button><button data-c="KeyM">SOUND</button><button data-c="KeyJ">DEMO</button><button data-c="Escape">PAUSE</button></div></div>
 <div id="card"><b></b><i></i></div>
 <div id="pz"><b>PAUSED</b><i>click to resume</i><button id="pzM">MENU</button></div>
 <div id="osm">map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>) · building heights: <a href="https://human-settlement.emergency.copernicus.eu/" target="_blank" rel="noopener">GHSL, European Commission JRC</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</div>
@@ -733,7 +742,7 @@ function initGL(){
   gl.bindBuffer(gl.ARRAY_BUFFER,ins);gl.bufferData(gl.ARRAY_BUFFER,all,gl.STATIC_DRAW)});
  {const a=new Float32Array(NRAIN*8);for(let i=0;i<NRAIN;i++){const x=Math.random(),y=Math.random(),z=Math.random();a.set([x,y,z,0,x,y,z,1],i*8)}vRain=gl.createVertexArray();gl.bindVertexArray(vRain);vbuf(a);attr(0,4,16,0)}
  vW=gl.createVertexArray();gl.bindVertexArray(vW);vbuf(new Float32Array(WV));attr(0,3,32,0);attr(1,3,32,12);attr(2,2,32,24);vbuf(new Uint32Array(WI),gl.ELEMENT_ARRAY_BUFFER);nW=WI.length;WV.length=WI.length=0;
- nMov=TRAINS.length*82+SHIPS.length*14+KITES.length+BOATS.length*2;
+ nMov=TRAINS.length*82+SHIPS.length*14+KITES.length+BOATS.length*2+2;
  vFt=gl.createVertexArray();gl.bindVertexArray(vFt);vbuf(FTB);attr(0,4,32,0);attr(1,4,32,16);MOVB=new Float32Array(nMov*7);vMov=gl.createVertexArray();gl.bindVertexArray(vMov);movBuf=vbuf(MOVB,gl.ARRAY_BUFFER,gl.DYNAMIC_DRAW);attr(0,3,28,0);attr(1,4,28,12);
  gl.bindVertexArray(null);BM.v=BM.i=RM.v=RM.i=MASK=null;
 }
@@ -772,6 +781,8 @@ function moving(dt){let k=0;const put=(x,y,z,sz,h,sa)=>{const q=k++*7;MOVB[q]=x;
  for(const B of BOATS){const nx=B.x+Math.sin(B.h)*B.v*dt,nz=B.z-Math.cos(B.h)*B.v*dt;
   if(B.r?!(sdPoly(B.r,nx,nz).inside&&sdPoly(B.r,nx,nz).d>6):false)B.h+=rr(1.5,3);else{B.x=nx;B.z=nz}if(B.sea)B.h+=Math.sin(TIME*.1+B.v*9)*dt*.05;
   put(B.x,B.sea?3:1.6,B.z,B.sea?2.2:1.4,.1,.45);if(!B.sea)put(B.x+Math.sin(B.h)*2.5,1.2,B.z-Math.cos(B.h)*2.5,.9,.33,.9)}
+ /* the delivery beacon over the ring, and the ghost drone */
+ const J=mode==1&&JOB&&!JOB.done?JOB:null,Q=J&&(J.ph?J.b:J.a),g=J&&ghostAt(J);put(...Q?[Q[0],16+2*Math.sin(TIME*3),Q[2],7,J.ph?.33:.1,.9]:[0,-1e4,0,0,0,0]);put(...g?[g[0],g[1],g[2],1.4,.55,.6]:[0,-1e4,0,0,0,0]);
  gl.bindBuffer(gl.ARRAY_BUFFER,movBuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,MOVB)}
 function traffic(dt){for(let k=0;k<nCar;k++){const c=CARS[k],R=CARP[c.r],p=R.p,cm=R.cum;c.s+=c.v*c.d*dt;if(c.s>R.len)c.s-=R.len;else if(c.s<0)c.s+=R.len;
  let i=c.i||1;while(i<p.length-1&&cm[i]<c.s)i++;while(i>1&&cm[i-1]>c.s)i--;c.i=i;
@@ -874,6 +885,34 @@ function demoStep(dt){demoT+=dt;if(demoT>DEMO.len){home();return}const pp=pos.sl
  const kn=a.f=='knife'?Math.PI/2:0;att+=(kn-att)*(1-Math.exp(-dt*5));let fr=0;if(DEMO.flipAt>0){const u=(demoT-DEMO.flipAt)/.6;if(u>0&&u<1)fr=6.2832*u*u*(3-2*u)}
  roll+=(clamp(-dy*2.2,-.6,.6)+att+fr-roll)*(1-Math.exp(-dt*6));if(fr)roll=att+fr;
  thrust=clamp(.5+Math.hypot(...vel)/60,.3,1);fov+=(76-fov)*(1-Math.exp(-dt*2));ringCheck(pp)}
+/* ===== delivery (X): carry parcels between real streets; stay under 40 m, land in the drop ring; earnings unlock areas; your best run on a route flies again as a ghost ===== */
+const AREAS=[{n:'PETTAH',x:608,z:-1548,r:450,at:0},{n:'FORT',x:-718,z:-1272,r:400,at:300},{n:'SLAVE ISLAND',x:497,z:-166,r:450,at:800},{n:'GALLE FACE',x:-276,z:498,r:500,at:1500}],CAP=40;
+const DEL=(()=>{let d;try{d=JSON.parse(localStorage.getItem('colomboDel'))}catch(e){}d=d&&typeof d=='object'?d:{};return{rs:+d.rs||0,earned:+d.earned||0,best:d.best&&typeof d.best=='object'?d.best:{}}})();
+const saveDel=()=>{try{localStorage.setItem('colomboDel',JSON.stringify(DEL))}catch(e){}};
+let JOB=null;
+/* street spots open to the sky (no roof, tree or cable above), so a parcel can be lowered straight in; the one nearest the centre is the depot */
+function spots(A){if(A.s)return A.s;const c=[];
+ for(const S of STREETS){const m=S.p[S.p.length>>1],q=[m[0],1.5,m[1]];if(Math.hypot(q[0]-A.x,q[2]-A.z)>A.r||blocked(q)||!segClear(q,[q[0],CAP,q[2]],1.5))continue;c.push(q)}
+ c.sort((a,b)=>Math.hypot(a[0]-A.x,a[2]-A.z)-Math.hypot(b[0]-A.x,b[2]-A.z));const dep=c[0],far=c.filter(q=>Math.hypot(q[0]-dep[0],q[2]-dep[2])>150);
+ return A.s={dep,drops:far.filter((q,i)=>i%Math.max(1,Math.floor(far.length/6))==0).slice(0,6)}}
+const unlocked=()=>AREAS.filter(A=>DEL.earned>=A.at&&spots(A).drops.length);
+function newJob(){const U=unlocked();if(!U.length)return;const A=U[Math.random()*U.length|0],S=spots(A),k=Math.random()*S.drops.length|0,id=AREAS.indexOf(A)+'-'+k;
+ let gh=null;try{gh=JSON.parse(localStorage.getItem('colomboG_'+id))}catch(e){}if(!Array.isArray(gh)||gh.length%3||!gh.every(isFinite))gh=null;
+ JOB={id,area:A.n,a:S.dep,b:S.drops[k],d:Math.hypot(S.drops[k][0]-S.dep[0],S.drops[k][2]-S.dep[2]),ph:0,t:0,nf:0,rt:0,trk:[],gh};COURSE=[];ping(660)}
+function jobStep(dt){const J=JOB;if(!J||J.done)return;const Q=J.ph?J.b:J.a;
+ if(J.ph){J.t+=dt;if(pos[1]>CAP)J.nf+=dt;if((J.rt+=dt)>=.1){J.rt=0;J.trk.push(...pos.map(v=>Math.round(v*10)/10))}}
+ if(Math.hypot(pos[0]-Q[0],pos[2]-Q[2])<2.6&&pos[1]<Q[1]+2.5&&Math.hypot(...vel)<6){
+  if(!J.ph){J.ph=1;ping(880);return}
+  const par=J.d/12+12,pay=Math.max(20,Math.round((40+J.d*.15)*clamp(par/J.t,.5,1.5)-J.nf*5)),n0=unlocked().length,best=!(DEL.best[J.id]<=J.t);
+  DEL.rs+=pay;DEL.earned+=pay;if(best){DEL.best[J.id]=+J.t.toFixed(1);try{localStorage.setItem('colomboG_'+J.id,JSON.stringify(J.trk))}catch(e){}}saveDel();
+  const U=unlocked();J.done={pay,best,unl:U.length>n0?U[U.length-1].n:''};ping(1320)}}
+/* where the ghost was this far into its run */
+function ghostAt(J){const g=J.gh;if(!g||!J.ph)return null;const n=g.length/3,f=Math.min(J.t*10,n-1),i=Math.floor(f),j=Math.min(i+1,n-1),k=f-i;return[0,1,2].map(c=>mix(g[i*3+c],g[j*3+c],k))}
+function jobText(tm,arrow){const J=JOB,rs=`Rs ${DEL.rs.toLocaleString('en-US')}`;
+ if(J.done)return`DELIVERED · +Rs ${J.done.pay} · ${tm(J.t)}${J.done.best?' · NEW BEST':''}${J.done.unl?' · '+J.done.unl+' UNLOCKED':''} · ${rs} · X for the next`;
+ const Q=J.ph?J.b:J.a,d=Math.hypot(Q[0]-pos[0],Q[2]-pos[2]).toFixed(0),b=DEL.best[J.id];
+ if(!J.ph)return`PICK UP · ${J.area} depot · ${d} m${arrow(Q[0],Q[2])} · ${rs}`;
+ return(pos[1]>CAP?'<span style="color:#ff6a4c">NO-FLY ZONE · GO BELOW 40 m</span> · ':'')+`DELIVER · ${d} m${arrow(Q[0],Q[2])} · ${tm(J.t)}${b?' · BEST '+tm(b):''}`}
 function update(dt){if(mode==3){demoStep(dt);return}
  if(mode==0){ /* cinematic: a slow wide orbit over the sea, the harbour and the skyline */
   ta+=dt;const a=ta*.016-1.45,rad=2700+500*Math.sin(ta*.05),C=[300,0,-200],tg=[C[0]+Math.sin(a)*rad,330+140*Math.sin(ta*.043),C[2]+Math.cos(a)*rad];
@@ -885,8 +924,8 @@ function update(dt){if(mode==3){demoStep(dt);return}
   for(let i=0;i<3;i++)vel[i]=(pos[i]-pp[i])/Math.max(dt,1e-3);first=0;fov+=(60-fov)*(1-Math.exp(-dt*2));
  }else if(mode==1){
   /* a quadcopter: hovers when you let go, turns on the spot, leans into its moves, carries its momentum */
-  /* easy controls: mouse looks, W/S fly where you look, A/D slide, Q/E and arrows turn, Space/Shift up and down; holding W builds speed */
-  const dead=batOn&&BAT<=0,tn=dead?0:clamp((K.KeyE||K.ArrowRight?1:0)-(K.KeyQ||K.ArrowLeft?1:0)+TCH.yaw,-1,1);
+  /* easy controls: mouse looks, W/S fly where you look, A/D slide, arrows turn, Q/E knife-edge, Space/Shift up and down; holding W builds speed */
+  const dead=batOn&&BAT<=0,tn=dead?0:clamp((K.ArrowRight?1:0)-(K.ArrowLeft?1:0)+TCH.yaw,-1,1);
   att+=(attT-att)*(1-Math.exp(-dt*5));const inv=Math.cos(att)<-.2?-1:1;
   yaw+=inv*(mdx*.0022+tn*dt*1.5);gim=clamp(gim-inv*mdy*.0022+((K.ArrowUp?1:0)-(K.ArrowDown?1:0))*dt*.9,-1.5,.6);mdx=mdy=0;
   const fw=dead?0:clamp((K.KeyW?1:0)-(K.KeyS?1:0)+TCH.fw,-1,1),sd=dead?0:inv*clamp((K.KeyD?1:0)-(K.KeyA?1:0)+TCH.sd,-1,1),ud=dead?0:clamp((K.Space?1:0)-(K.ShiftLeft||K.ShiftRight?1:0)+TCH.ud,-1,1);
@@ -899,7 +938,7 @@ function update(dt){if(mode==3){demoStep(dt);return}
   for(let i=0;i<3;i++)vel[i]+=tu[i]*tb*2.4*dt;tR+=tu[0]*tb*.03*dt*10;
   if(dead){vel[1]-=9.8*dt;vel[0]*=1-dt*.3;vel[2]*=1-dt*.3}
   const pp=pos.slice();for(let i=0;i<3;i++)pos[i]+=(vel[i]+WIND[i]*.2)*dt;
-  collide();ringCheck(pp);if(pos[1]>2500){pos[1]=2500;vel[1]=Math.min(vel[1],0)}
+  collide();ringCheck(pp);jobStep(dt);if(pos[1]>2500){pos[1]=2500;vel[1]=Math.min(vel[1],0)}
   const ro=Math.hypot(pos[0],pos[2]);if(ro>12000){pos[0]*=12000/ro;pos[2]*=12000/ro}
   /* the body tilts with acceleration and cruise speed; the gimbal soaks up most of it */
   const af=(dx*fx+dz*fz)/Math.max(mx,1e-6),ar=(dx*rx+dz*rz)/Math.max(mx,1e-6),cf=(vel[0]*fx+vel[2]*fz)/vh,crr=(vel[0]*rx+vel[2]*rz)/vh,ke=1-Math.exp(-dt*6);
@@ -949,20 +988,22 @@ addEventListener('keydown',e=>{if(e.repeat)return;const c=e.code;K[c]=1;lit(c,1)
  else if(c=='KeyC'){if(mode==1){mode=0;ui.classList.add('fly');$('osd').classList.remove('on')}else fly()}
  else if((c=='KeyR'||c=='KeyF')&&!flipK){if(mode==0)fly();flipK=c=='KeyR'?'r':'f';flipT=0;vel[1]+=3}
  else if(c=='KeyH')ui.classList.toggle('hide');
+ else if(c=='Slash'){e.preventDefault();$('keys').classList.toggle('all')}
  else if(c=='KeyM'){mute=!mute;if(MG)MG.gain.setTargetAtTime(mute?0:.5,AC.currentTime,.2);sw()}
  else if(c=='KeyN'){noDrone^=1;sw()}
- else if(c=='KeyG'){if(mode==0)fly();newCourse()}
- else if(c=='KeyJ')startDemo();
+ else if(c=='KeyG'){if(mode==0)fly();JOB=null;newCourse()}
+ else if(c=='KeyX'){if(mode!=1)fly();newJob()}
+ else if(c=='KeyJ'){JOB=null;startDemo()}
  else if(c=='KeyT'){tod=(tod+1)%3;sw()}
  else if(c=='KeyY'){wx=(wx+1)%3;sw()}
  else if(c=='KeyP'){QL=(QL+1)%3;try{localStorage.setItem('colomboQ',QL)}catch(e){}Q=QP().q;resize();sw()}
  else if(c=='KeyV'){batOn^=1;BAT=100;sw()}
  else if(c=='KeyI'){if(mode==0)fly();attT=attT==Math.PI?0:Math.PI}
- else if(c=='KeyK'){if(mode==0)fly();attT=attT==Math.PI/2?0:Math.PI/2}
- else if(c=='KeyL'){if(mode==0)fly();attT=attT==-Math.PI/2?0:-Math.PI/2}
+ else if(c=='KeyQ'){if(mode==0)fly();attT=attT==Math.PI/2?0:Math.PI/2}
+ else if(c=='KeyE'){if(mode==0)fly();attT=attT==-Math.PI/2?0:-Math.PI/2}
  else if(c=='KeyB'){noMusic^=1;if(MU)MU.gain.setTargetAtTime(noMusic?0:1,AC.currentTime,.3);sw()}
  else if(/^Digit[1-3]$/.test(c)){Q=[.55,.78,1][c[5]-1];resize()}
- else if(/^(Key[WASDQE]|Arrow|Space|Shift)/.test(c)){if(mode==0)fly();if(c=='Space'||c[0]=='A')e.preventDefault()}});
+ else if(/^(Key[WASD]|Arrow|Space)/.test(c)){if(mode==0)fly();if(c=='Space'||c[0]=='A')e.preventDefault()}});
 addEventListener('keyup',e=>{K[e.code]=0;lit(e.code,0)});addEventListener('blur',()=>{for(const k in K){K[k]=0;lit(k,0)}drag=0});
 cv.addEventListener('mousedown',()=>{drag=1;fly();if(cv.requestPointerLock)try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}});
 addEventListener('mouseup',()=>{drag=0});
@@ -1022,6 +1063,7 @@ function drawMini(){const c=$('mm'),dp=Math.min(2,devicePixelRatio||1),S=Math.ro
  g.fillStyle='rgba(4,8,20,.18)';g.fillRect(0,0,S,S);
  const dot=(x,z,col,r)=>{let[a,b]=scr(x,z);const d=Math.hypot(a,b),lim=R-7*dp;if(d>lim){a*=lim/d;b*=lim/d}g.fillStyle=col;g.beginPath();g.arc(R+a,R+b,r*dp,0,7);g.fill()};
  dot(LOT[0],LOT[1],'#ff5fd2',3.5);for(const P of PADS)if(Math.hypot(P.x-pos[0],P.z-pos[2])<520)dot(P.x,P.z,'#4dff8f',2.6);
+ if(JOB&&!JOB.done){const Q=JOB.ph?JOB.b:JOB.a;dot(Q[0],Q[2],JOB.ph?'#4dff8f':'#ffb35c',5)}
  for(let k=Math.min(COURSE.length,cur+5)-1;k>=cur&&!cDone;k--)dot(COURSE[k].x,COURSE[k].z,k==cur?'#ffb35c':'#5fc8ff',k==cur?5:3);
  g.translate(R,R);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1.5*dp;g.beginPath();g.moveTo(0,-9*dp);g.lineTo(6*dp,7*dp);g.lineTo(0,3*dp);g.lineTo(-6*dp,7*dp);g.closePath();g.stroke();g.fill();
  g.font=`700 ${11*dp}px ui-monospace,monospace`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffb35c';g.fillText('N',-sy*(R-10*dp),-cy*(R-10*dp));g.restore()}
@@ -1033,7 +1075,7 @@ function render(now){
  if(mode==1||mode==3)drawMini();
  if(mode==1||mode==3){const c=COURSE[cur],tm=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
   const np=batOn&&BAT<30&&BAT>0&&nearestPad();
-  $('oR').innerHTML=np?`<span style="color:#ff9a5c">LOW BATTERY · PAD ${np.d.toFixed(0)} m</span><i style="transform:rotate(${(Math.atan2(np.P.x-pos[0],-(np.P.z-pos[2]))-yaw)*57.3}deg)">▲</i>`:batOn&&BAT<=0?'BATTERY EMPTY · respawning on the nearest pad':!COURSE.length?(cMsg>TIME?'no gaps nearby · fly over the city and press G again':''):cDone?(mode==3?`ALL ${COURSE.length} RINGS · ${tm(cDone)}`:`TRIAL DONE · ${tm(cDone)} · G for a new one`):`RING ${cur+1} / ${COURSE.length} · ${tm(TIME-cT0)} · ${Math.hypot(c.x-pos[0],c.y-pos[1],c.z-pos[2]).toFixed(0)} m<i style="transform:rotate(${(Math.atan2(c.x-pos[0],-(c.z-pos[2]))-yaw)*57.3}deg)">▲</i>`}
+  $('oR').innerHTML=np?`<span style="color:#ff9a5c">LOW BATTERY · PAD ${np.d.toFixed(0)} m</span><i style="transform:rotate(${(Math.atan2(np.P.x-pos[0],-(np.P.z-pos[2]))-yaw)*57.3}deg)">▲</i>`:batOn&&BAT<=0?'BATTERY EMPTY · respawning on the nearest pad':JOB&&mode==1?jobText(tm,(x,z)=>`<i style="transform:rotate(${(Math.atan2(x-pos[0],-(z-pos[2]))-yaw)*57.3}deg)">▲</i>`):!COURSE.length?(cMsg>TIME?'no gaps nearby · fly over the city and press G again':''):cDone?(mode==3?`ALL ${COURSE.length} RINGS · ${tm(cDone)}`:`TRIAL DONE · ${tm(cDone)} · G for a new one`):`RING ${cur+1} / ${COURSE.length} · ${tm(TIME-cT0)} · ${Math.hypot(c.x-pos[0],c.y-pos[1],c.z-pos[2]).toFixed(0)} m<i style="transform:rotate(${(Math.atan2(c.x-pos[0],-(c.z-pos[2]))-yaw)*57.3}deg)">▲</i>`}
  if((mode==1||mode==3)&&(osdT+=dt)>.1){osdT=0;const hd=((yaw*57.296)%360+360)%360,bc=BAT<15?'#ff4a3c':BAT<30?'#ffb35c':'#5dff9b';
   $('oBat').innerHTML=batOn?`BAT<i><b style="width:${BAT}%;background:${bc}"></b></i>${BAT.toFixed(0)}%${charging?'  CHARGING':''}`:'';$('oA').textContent=`ALT ${pos[1].toFixed(0)} m   VS ${vel[1].toFixed(1)} m/s   WIND ${Math.hypot(WIND[0],WIND[2]).toFixed(0)} m/s`;$('oB').textContent=`SPD ${(Math.hypot(vel[0],vel[2])*3.6).toFixed(0)} km/h   HDG ${hd.toFixed(0).padStart(3,'0')}°`;$('oM').textContent=(boost>1.5?'BOOST':'NORMAL')+(attT==Math.PI?'   INVERTED':attT>0?'   KNIFE-EDGE LEFT':attT<0?'   KNIFE-EDGE RIGHT':'')+`   GIMBAL ${(gim*57.296).toFixed(0)}°`}
  const u0=cross(Rv,F),cr=Math.cos(roll),sr=Math.sin(roll),r=[0,1,2].map(i=>Rv[i]*cr+u0[i]*sr),up=[0,1,2].map(i=>u0[i]*cr-Rv[i]*sr);
@@ -1057,6 +1099,9 @@ function render(now){
  if(COURSE.length&&!cDone){u=use(P.ring);gl.bindVertexArray(vRg);for(let k=cur;k<Math.min(cur+5,COURSE.length);k++){const c=COURSE[k],r=c.r;
   gl.uniformMatrix4fv(u.uMod,false,new Float32Array([c.nz*r,0,-c.nx*r,0,0,r,0,0,c.nx*r,0,c.nz*r,0,c.x,c.y,c.z,1]));
   if(k==cur)gl.uniform4f(u.uCol,1,.55,.15,2.6+Math.sin(TIME*6));else gl.uniform4f(u.uCol,.3,.75,1,.7);gl.drawElements(gl.TRIANGLES,nRg,gl.UNSIGNED_INT,0)}}
+ /* the delivery ring, flat on the street */
+ if(mode==1&&JOB&&!JOB.done){const Q=JOB.ph?JOB.b:JOB.a,r=2.5;u=use(P.ring);gl.bindVertexArray(vRg);gl.uniformMatrix4fv(u.uMod,false,new Float32Array([r,0,0,0,0,0,r,0,0,r,0,0,Q[0],.4,Q[2],1]));
+  if(JOB.ph)gl.uniform4f(u.uCol,.3,1,.55,2.2+Math.sin(TIME*5));else gl.uniform4f(u.uCol,1,.55,.15,2.2+Math.sin(TIME*5));gl.drawElements(gl.TRIANGLES,nRg,gl.UNSIGNED_INT,0)}
  if(MS)gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);use(P.tree);
  for(const d of TREES){const dx=d.x-pos[0],dz=d.z-pos[2];if(LI.skip.tree||Math.hypot(dx,dz)>QP().tree||dx*F[0]+dz*F[2]<-500)continue;gl.bindVertexArray(d.v);gl.drawElementsInstanced(gl.TRIANGLES,d.n,gl.UNSIGNED_INT,0,Math.ceil(d.c*QP().dens))}
  gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
