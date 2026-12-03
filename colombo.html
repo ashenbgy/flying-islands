@@ -83,7 +83,7 @@ body.touch #osd .tc{top:12px;font-size:11px}
 <div class="r"><b data-k="KeyM">M</b><span>sound</span><b data-k="KeyN">N</b><span>drone</span><b data-k="KeyB">B</b><span>music</span></div>
 <div class="r"><b data-k="KeyI">I</b><span>upside down</span><b data-k="KeyK">K</b><b data-k="KeyL">L</b><span>sideways left / right</span></div>
 <div class="r"><b data-k="KeyJ">J</b><span>demo flight · watch an adventure run</span></div>
-<div class="r"><b data-k="KeyG">G</b><span>ring course · thread the gaps</span></div>
+<div class="r"><b data-k="KeyG">G</b><span>time trial · race through the rings</span></div>
 <div class="r"><b data-k="KeyT">T</b><span id="sT">night</span><b data-k="KeyY">Y</b><span id="sY">calm</span><b data-k="KeyP">P</b><span id="sP">high</span></div>
 <div class="r"><b data-k="KeyV">V</b><span id="sV">battery on</span></div>
 <div class="r"><b data-k="KeyC">C</b><span>cinematic</span><b data-k="KeyH">H</b><span>hide</span></div>
@@ -91,7 +91,7 @@ body.touch #osd .tc{top:12px;font-size:11px}
 <div id="osd"><canvas id="mm"></canvas><div class="tl rec">REC</div><div class="bt" id="oBat"></div><div class="tr" id="oM">NORMAL</div><div class="tc" id="oR"></div><div class="x"></div><div class="bl" id="oA"></div><div class="br" id="oB"></div></div>
 <div id="cred">created by ashenbgy</div>
 <div id="touch"><div class="stick" id="stL"><span>move</span><div class="kn"></div></div><div class="stick" id="stR"><span>turn · up / down</span><div class="kn"></div></div>
-<div id="tb"><button data-c="KeyG">RING</button><button data-c="KeyR">FLIP</button><button data-c="KeyI">INVERT</button><button data-c="KeyK">SIDE</button><button data-c="KeyT">TIME</button><button data-c="KeyY">WEATHER</button><button data-c="KeyM">SOUND</button><button data-c="KeyJ">DEMO</button><button data-c="Escape">PAUSE</button></div></div>
+<div id="tb"><button data-c="KeyG">TRIAL</button><button data-c="KeyR">FLIP</button><button data-c="KeyI">INVERT</button><button data-c="KeyK">SIDE</button><button data-c="KeyT">TIME</button><button data-c="KeyY">WEATHER</button><button data-c="KeyM">SOUND</button><button data-c="KeyJ">DEMO</button><button data-c="Escape">PAUSE</button></div></div>
 <div id="card"><b></b><i></i></div>
 <div id="pz"><b>PAUSED</b><i>click to resume</i><button id="pzM">MENU</button></div>
 <div id="osm">map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>) · building heights: <a href="https://human-settlement.emergency.copernicus.eu/" target="_blank" rel="noopener">GHSL, European Commission JRC</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</div>
@@ -1033,7 +1033,7 @@ function render(now){
  if(mode==1||mode==3)drawMini();
  if(mode==1||mode==3){const c=COURSE[cur],tm=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
   const np=batOn&&BAT<30&&BAT>0&&nearestPad();
-  $('oR').innerHTML=np?`<span style="color:#ff9a5c">LOW BATTERY · PAD ${np.d.toFixed(0)} m</span><i style="transform:rotate(${(Math.atan2(np.P.x-pos[0],-(np.P.z-pos[2]))-yaw)*57.3}deg)">▲</i>`:batOn&&BAT<=0?'BATTERY EMPTY · respawning on the nearest pad':!COURSE.length?(cMsg>TIME?'no gaps nearby · fly over the city and press G again':''):cDone?(mode==3?`ALL ${COURSE.length} RINGS · ${tm(cDone)}`:`COURSE DONE · ${tm(cDone)} · G for a new one`):`RING ${cur+1} / ${COURSE.length} · ${tm(TIME-cT0)} · ${Math.hypot(c.x-pos[0],c.y-pos[1],c.z-pos[2]).toFixed(0)} m<i style="transform:rotate(${(Math.atan2(c.x-pos[0],-(c.z-pos[2]))-yaw)*57.3}deg)">▲</i>`}
+  $('oR').innerHTML=np?`<span style="color:#ff9a5c">LOW BATTERY · PAD ${np.d.toFixed(0)} m</span><i style="transform:rotate(${(Math.atan2(np.P.x-pos[0],-(np.P.z-pos[2]))-yaw)*57.3}deg)">▲</i>`:batOn&&BAT<=0?'BATTERY EMPTY · respawning on the nearest pad':!COURSE.length?(cMsg>TIME?'no gaps nearby · fly over the city and press G again':''):cDone?(mode==3?`ALL ${COURSE.length} RINGS · ${tm(cDone)}`:`TRIAL DONE · ${tm(cDone)} · G for a new one`):`RING ${cur+1} / ${COURSE.length} · ${tm(TIME-cT0)} · ${Math.hypot(c.x-pos[0],c.y-pos[1],c.z-pos[2]).toFixed(0)} m<i style="transform:rotate(${(Math.atan2(c.x-pos[0],-(c.z-pos[2]))-yaw)*57.3}deg)">▲</i>`}
  if((mode==1||mode==3)&&(osdT+=dt)>.1){osdT=0;const hd=((yaw*57.296)%360+360)%360,bc=BAT<15?'#ff4a3c':BAT<30?'#ffb35c':'#5dff9b';
   $('oBat').innerHTML=batOn?`BAT<i><b style="width:${BAT}%;background:${bc}"></b></i>${BAT.toFixed(0)}%${charging?'  CHARGING':''}`:'';$('oA').textContent=`ALT ${pos[1].toFixed(0)} m   VS ${vel[1].toFixed(1)} m/s   WIND ${Math.hypot(WIND[0],WIND[2]).toFixed(0)} m/s`;$('oB').textContent=`SPD ${(Math.hypot(vel[0],vel[2])*3.6).toFixed(0)} km/h   HDG ${hd.toFixed(0).padStart(3,'0')}°`;$('oM').textContent=(boost>1.5?'BOOST':'NORMAL')+(attT==Math.PI?'   INVERTED':attT>0?'   KNIFE-EDGE LEFT':attT<0?'   KNIFE-EDGE RIGHT':'')+`   GIMBAL ${(gim*57.296).toFixed(0)}°`}
  const u0=cross(Rv,F),cr=Math.cos(roll),sr=Math.sin(roll),r=[0,1,2].map(i=>Rv[i]*cr+u0[i]*sr),up=[0,1,2].map(i=>u0[i]*cr-Rv[i]*sr);
