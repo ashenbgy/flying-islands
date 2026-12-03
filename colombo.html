@@ -109,6 +109,8 @@ body.touch #osd .tc{top:12px;font-size:11px}
 'use strict';
 const $=i=>document.getElementById(i),cv=$('c'),ui=$('ui');
 const gl=cv.getContext('webgl2',{antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'high-performance'});
+/* the GPU driver can drop the context (phone backgrounded, driver reset): ask for it back, then reload, since every buffer and shader is gone */
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();$('go').textContent='graphics reset, reloading…'});cv.addEventListener('webglcontextrestored',()=>location.reload());
 if(!gl){$('go').textContent='this needs WebGL2';throw new Error('no webgl2')}
 const HDR=!!gl.getExtension('EXT_color_buffer_float');
 window.__err=[];
