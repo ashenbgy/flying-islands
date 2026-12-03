@@ -942,10 +942,9 @@ document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockEleme
 function fly(){if(mode!=1){mode=1;lastYaw=yaw;yawR=0;gim=clamp(pit,-1.5,.45);vel=[0,0,0];tP=tR=0}$('osd').classList.add('on');ui.classList.add('fly');audio()}
 /* light up the key in the on-screen panel while it is held */
 const lit=(c,on)=>{const b=document.querySelector(`#keys b[data-k="${c=='ShiftRight'?'ShiftLeft':c}"]`);if(b)b.classList.toggle('on',on)};
-addEventListener('keydown',e=>{if(e.repeat)return;const c=e.code;
- /* while paused, keys do nothing: click resumes, MENU leaves */
+addEventListener('keydown',e=>{if(e.repeat)return;const c=e.code;K[c]=1;lit(c,1);
+ /* while paused, keys do nothing (held keys still count once resumed): click resumes, MENU leaves */
  if(paused)return;
- K[c]=1;lit(c,1);
  if(c=='Escape'){if(mode==1||mode==3)pause()}
  else if(c=='KeyC'){if(mode==1){mode=0;ui.classList.add('fly');$('osd').classList.remove('on')}else fly()}
  else if((c=='KeyR'||c=='KeyF')&&!flipK){if(mode==0)fly();flipK=c=='KeyR'?'r':'f';flipT=0;vel[1]+=3}
@@ -992,7 +991,7 @@ function audio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudio
  [55,82.41,110,164.81,220,277.18,329.63].forEach((f,i)=>{for(const dt of[-5,6]){const o=AC.createOscillator(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();
   o.type=i<3?'sine':'triangle';o.frequency.value=f;o.detune.value=dt;g.gain.value=.02/(1+i*.3);l.frequency.value=.03+Math.random()*.08;lg.gain.value=g.gain.value*.8;l.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(MU);g.connect(dl);o.start();l.start()}});
  const sc=[440,554.37,659.25,739.99,880,1108.73,1318.5];
- (function bell(){const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.value=sc[Math.random()*sc.length|0]*(Math.random()<.3?.5:1);
+ (function bell(){if(AC.state!='running'){setTimeout(bell,2000);return}/* a suspended clock would stack every bell queued during a pause */const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.value=sc[Math.random()*sc.length|0]*(Math.random()<.3?.5:1);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.02);g.gain.exponentialRampToValueAtTime(1e-4,t+3.5);o.connect(g);g.connect(dl);g.connect(MU);o.start(t);o.stop(t+3.6);setTimeout(bell,1500+Math.random()*5000)})();
 }
 
