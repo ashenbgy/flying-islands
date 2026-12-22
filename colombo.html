@@ -153,7 +153,7 @@ const EXT=5000; /* the ground textures cover +-5 km around the origin (79.85 E, 
 const FSV=`out vec2 vU;void main(){vec2 p=vec2(float(gl_VertexID&1)*4.-1.,float(gl_VertexID>>1)*4.-1.);vU=p;gl_Position=vec4(p,0.,1.);}`;
 const HUE=`vec3 hue(float h){return clamp(abs(fract(h+vec3(0.,.6667,.3333))*6.-3.)-1.,0.,1.);}`;
 const COMMON=`
-uniform sampler2D uN,uM,uLM,uHM;uniform vec4 uDL;uniform float uHQ,uT,uClip,uDay,uDusk,uRain,uFlash;uniform vec3 uCam,uLD,uLC,uAG,uAS;
+uniform sampler2D uN,uM,uLM,uHM,uLP;uniform vec4 uDL;uniform float uHQ,uT,uClip,uDay,uDusk,uRain,uFlash;uniform vec3 uCam,uLD,uLC,uAG,uAS;
 #define MOON uLD
 #define MC uLC
 float n3(vec3 x){vec3 p=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 uv=p.xy+vec2(37.,17.)*p.z+f.xy;vec2 rg=textureLod(uN,(uv+.5)/256.,0.).yx;return mix(rg.x,rg.y,f.z);}
@@ -184,6 +184,8 @@ vec3 fog(vec3 c,vec3 e,float d,vec3 rd){float t=clamp(rd.y*d/150.,-abs(uCam.y)/1
 vec2 muv(vec3 p){return p.xz/${2*EXT}.+.5;}
 /* light thrown on the ground by the street lamps, splatted top-down */
 vec3 glw(vec3 p){return texture(uLM,muv(p)).rgb*mix(1.,.06,uDay);}
+/* the pool under each lamp, baked once */
+vec3 lpl(vec3 p){return vec3(1.,.62,.3)*texture(uLP,muv(p)).r*(1.-uDay);}
 /* roof heights seen from above: a short march toward the sun or moon gives shade, a blurred look-up gives the darkening beside walls */
 float hgt(vec3 p,float l){return textureLod(uHM,muv(p),l).r*255.;}
 float shd(vec3 p){if(uHQ<.5)return 1.;vec3 L=normalize(vec3(MOON.x,max(MOON.y,.16),MOON.z));float s=1.,t=3.;int N=uHQ>1.5?16:10;float g=uHQ>1.5?1.3:1.5;
@@ -305,17 +307,18 @@ void main(){
   c=alb*(MC*ndl*2.4+amb(n)*2.+glw(vP)*.5)+skyB(R)*fr*.15;o=vec4(fog(c,em,dist,-V),1.);return;}
  if(ty>8.5){ /* Lotus Tower */
   float a=vM.x,cy=fract(uT*.015);
-  vec3 base=mix(vec3(.06,.95,.3),vec3(.25,1.,.55),.5+.5*sin(y*.03-uT*.6)),pt=y<206.?vec3(.03,.24,.06):y<263.?vec3(.2,.03,.17):vec3(.3);
+  float g=smoothstep(25.,206.,y),t=uT*.05;  /* one colour change takes about two minutes */
+  vec3 base=mix(mix(vec3(.01,.3,.16),vec3(.02,.16,.4),.5+.5*sin(t)),mix(vec3(.1,.85,.36),vec3(.08,.62,.7),.5+.5*sin(t-.9)),g),pt=y<206.?vec3(.03,.24,.06):y<263.?vec3(.2,.03,.17):vec3(.3);
   if(y<206.){ /* the stem: LED ribs with light running up them */
-   float rib=ls(abs(fract(a*16.)-.5),.05,fwidth(a*16.)),run=.55+.45*sin(y*.05-uT*1.4);
-   em=base*(rib*1.1*run+.14+.35*pow(.5+.5*sin(y*.06-uT*1.4),8.))*(.6+.4*smoothstep(30.,120.,y));em+=vec3(1.,.95,.9)*.9*(ls(abs(y-196.),.7,fwidth(y))+ls(abs(y-201.),.7,fwidth(y)));}
+   float rib=ls(abs(fract(a*16.)-.5),.03,fwidth(a*16.)),run=.7+.3*sin(y*.03-uT*.5);
+   em=base*(.05+.3*g*g)+mix(base,vec3(1.),.25)*rib*1.3*run+vec3(1.,.95,.9)*.8*(ls(abs(y-196.),.4,fwidth(y))+ls(abs(y-201.),.4,fwidth(y)));}
   else if(y<263.){ /* the bud: an outer ring of petals, the inner ring showing between them */
    float t1=(y-207.)/50.,p1=petal(a,t1,0.),p2=petal(a,(y-214.)/48.,.5),fw=fwidth(a*16.)+.015,in1=step(0.,p1);
    float edge=max(ls(abs(p1),.025,fw),ls(abs(p2),.025,fw)*(1.-in1));
-   vec3 pc=mix(vec3(.62,.16,1.),vec3(1.,.2,.62),clamp(t1*.8+.35*sin(uT*.35+a*6.283),0.,1.))*1.05;
-   em=pc*mix(.3,.55,in1)*(.6+.4*clamp(t1,0.,1.))+mix(vec3(1.,.85,.95),pc,.3)*edge*1.8;
-   em*=.85+.15*sin(uT*1.5+a*25.);}
+   vec3 pc=mix(vec3(.62,.16,1.),vec3(1.,.2,.62),clamp(t1*.8+.35*sin(uT*.12+a*6.283),0.,1.));
+   em=pc*mix(.07,.2,in1)*mix(1.3,.3,smoothstep(-.1,.9,t1))+mix(vec3(1.,.85,.95),pc,.45)*edge*1.2;}
   else em=vec3(.9,.92,1.)*ls(abs(fract((y-262.)/22.)-.03),.025,fwidth(y/22.))*1.3; /* antenna: a ring of light at each step */
+  if(uClip>-1e3)em*=2.6;  /* the mirrored picture: water returns little light, so the tower is turned up to read clearly in the lake */
   c=pt*(MC*ndl*2.+amb(n)*2.+gw)+skyB(R)*fr*.4;
   o=vec4(fog(c,em,dist,-V),1.);return;}
  float r1=h21(vec2(sd*97.,1.)),r2=h21(vec2(sd*41.,7.)),ind=step(1.5,ty)*step(ty,2.5),ak=step(4.5,ty)*step(ty,5.5),pod=step(7.5,ty)*step(ty,8.5),her=step(5.5,ty)*step(ty,7.5),mq=step(3.5,ty)*step(ty,4.5);
@@ -337,9 +340,6 @@ void main(){
  if(her>.5){fh=4.4;cw=3.8;lo=vec2(.3,.18);hi=vec2(.7,.8);wall=vec3(.21,.2,.17)*(.85+.25*n3q(vec3(vM.x*.3,y*.1,sd)));}
  if(mq>.5){fh=3.6;cw=2.6;lo=vec2(.3,.2);hi=vec2(.7,.78);wall=mix(vec3(.2,.035,.03),vec3(.23,.22,.2),step(.5,fract(y/1.1)));}  /* red and white bands */
  vec2 g=vec2(vM.x/cw,y/fh),id=floor(g),f=fract(g),fw=fwidth(g);
- /* balconies: whole columns of bays set back behind a slab edge and a railing, with a tall door instead of a window */
- float bal=step(ty,1.5)*step(9.,H)*(1.-tg)*step(.4,fract(sd*23.7))*step(.45,h21(vec2(id.x,sd*19.)))*step(.5,id.y)*step(y,H);
- if(bal>.5){lo=vec2(.16,.1);hi=vec2(.84,.8);}
  vec2 wa=smoothstep(lo-fw,lo+fw,f)*smoothstep(hi+fw,hi-fw,f);
  if(her+mq>.5){vec2 ac=vec2(.5,hi.y-.2);wa*=step(f.y,hi.y-.2)+step(hi.y-.2,f.y)*smoothstep(.2+fw.x,.2-fw.x,length((f-ac)*vec2(1.,1.6)));}  /* round-arched windows */
  float win=wa.x*wa.y,cov=(hi.x-lo.x)*(hi.y-lo.y),fm=max(fw.x,fw.y),lod=smoothstep(.3,.7,fm);
@@ -372,9 +372,7 @@ void main(){
  /* floor slabs: a pale edge with its shadow underneath; a ledge over each window; air conditioners on the wall below some */
  wall*=1.+nr*(1.-gls)*(.3*ls(f.y,.035,fw.y)-.35*ls(abs(f.y-.93),.04,fw.y));
  wall*=1.-nr*(1.-gls)*.4*step(lo.x-.04,f.x)*step(f.x,hi.x+.04)*ls(abs(f.y-hi.y-.02),.02,fw.y);
- if(bal>.5){float rl=step(f.y,.36),bar=mix(step(.5,fract(sd*3.3)),.35+.65*step(.45,fract(f.x*14.)),1.-smoothstep(.02,.06,fw.x));
-  wall*=mix(1.,.5,nr*(1.-rl));win*=1.-rl*bar;em*=1.-.75*rl*bar;wall*=1.+nr*.5*ls(f.y,.05,fw.y);}
- else if(gls+her+mq+ind<.5){vec2 a=abs(f-vec2(.5,lo.y-.13))/vec2(.5/cw,.085);float ac=step(max(a.x,a.y),1.)*step(h21(id+sd*77.),.3)*nr*ok;wall=mix(wall,vec3(.2)*(1.-.6*step(length(a*vec2(1.,.8)),.7)),ac);}
+ if(gls+her+mq+ind<.5){vec2 a=abs(f-vec2(.5,lo.y-.13))/vec2(.5/cw,.085);float ac=step(max(a.x,a.y),1.)*step(h21(id+sd*77.),.3)*nr*ok;wall=mix(wall,vec3(.2)*(1.-.6*step(length(a*vec2(1.,.8)),.7)),ac);}
  if(y>H)wall*=1.25;  /* parapet */
  vec3 alb=wall*mix(1.,.25,win*nr);alb=mix(alb,vec3(.025,.035,.045)*(.8+.4*tn),gls*.75*step(y,H));
  vec3 up=vP+n*11.;float cn=mix(.55,1.,smoothstep(0.,6.,y))*(uHQ>.5?1.-.4*clamp((hgt(up,1.)-y)/14.,0.,1.):1.);
@@ -415,7 +413,7 @@ void main(){
  alb*=mix(1.45,3.2,uDay);
  /* sand where the land meets the sea */
  alb=mix(alb,vec3(.08,.075,.06)*(.8+.4*n1),smoothstep(.97,.8,textureLod(uM,uv,3.).r)*(1.-m.g)*.5);
- vec3 c=alb*(MC*MOON.y*2.2*shd(vP)+(amb(vec3(0.,1.,0.))*mix(3.4,2.,uDay)+glw(vP))*aoc(vP)+dlt(vP,vec3(0.,1.,0.)));
+ vec3 c=alb*(MC*MOON.y*2.2*shd(vP)+(amb(vec3(0.,1.,0.))*mix(3.4,2.,uDay)+glw(vP)+lpl(vP)*2.2)*aoc(vP)+dlt(vP,vec3(0.,1.,0.)));
  /* beyond the mapped area: the suburbs as scattered lights */
  float sub=smoothstep(0.,500.,max(vP.x-3800.,abs(vP.z)-4650.))*(1.-m.g),px=length(fwidth(vP.xz))/18.;
  vec2 ce=floor(vP.xz/18.),q=fract(vP.xz/18.)-.5-(vec2(h21(ce),h21(ce+7.))-.5)*.6;
@@ -462,11 +460,7 @@ void main(){
  if(cl>3.5&&cl<5.5){float s=w*.5-abs(x),dust=smoothstep(1.5,.1,s+n3q(vP*.9)*1.1-.3)*ln;alb=mix(alb,vec3(.062,.056,.046)*(.8+.4*n3q(vP*3.)),dust*.75);alb=mix(alb,vec3(.085,.082,.075),ls(s-.14,.14,fx)*ln*.8);}
  if(kd>1.5)alb=mix(alb,vec3(.3,.3,.28)*(.75+.35*n3q(vP*4.)),smoothstep(.25-fx,.25+fx,abs(fract(x)-.5))*step(abs(x),w*.5-.5)*min(1.,.35/fx));
  alb+=vec3(.25,.24,.21)*(edge+dash);
- /* pools of lamplight, alternating sides; the lamps themselves are sprites placed at the same spots */
- float k=floor(u/35.),sd=mod(k,2.)<.5?-1.:1.,du=(fract(u/35.)-.5)*35.,dx=x-sd*w*.5;
- float pool=exp(-(du*du+dx*dx)/(w*w*.5+70.))*step(cl,4.5);
- vec3 lc=cl<1.5?vec3(1.,.85,.65):vec3(1.,.55,.22);
- alb*=1.+1.8*uDay;vec3 c=alb*(MC*MOON.y*.8+amb(vec3(0.,1.,0.))*2.+glw(vP)*(1.3+uRain)+lc*pool*3.6*dim(vP)*(1.-uDay)*(1.+uRain));
+ alb*=1.+1.8*uDay;vec3 c=alb*(MC*MOON.y*.8+amb(vec3(0.,1.,0.))*2.+glw(vP)*(1.3+uRain)+lpl(vP)*5.*(1.+uRain));
  c+=alb*dlt(vP,vec3(0.,1.,0.));
  /* rain: a wet film everywhere and puddles in the hollows, both mirroring the sky, the city and its lamps; night air is always a little damp */
  float wet=max(uRain,.22*(1.-uDay));
@@ -480,7 +474,7 @@ const PT_V=`layout(location=0)in vec3 aP;layout(location=1)in vec4 aS;uniform ma
 ${HUE}
 void main(){vec4 cp=uVP*vec4(aP,1.);gl_Position=cp;float ty=aS.w,ph=fract(sin(dot(aP,vec3(12.9,78.2,37.7)))*43758.5)*6.283,br=1.;
  if(ty>.5&&ty<1.5)br=3.*pow(max(sin(uT*1.7+ph),0.),12.);if(ty>1.5)br=.35;
- float sz=aS.x*uPx/max(cp.w,.1);br*=min(1.,sz*sz/3.)*exp(-cp.w*.00012);
+ float sz=aS.x*uPx/max(cp.w,.1);br*=min(1.,sz*sz/3.)*exp(-cp.w*.00012);if(ty<.5)sz*=mix(1.,.5,smoothstep(3.,16.,sz));  /* a near lamp is a small bright head, not a ball */
  gl_PointSize=clamp(sz*2.,1.5,uMax);vC=mix(vec3(1.),hue(aS.y),aS.z)*br*(ty>.5&&ty<1.5?1.:uEm);}`;
 /* overhead cables: each segment drawn as a strip facing the camera, never thinner than about a pixel */
 const WIRE_V=`layout(location=0)in vec3 aA;layout(location=1)in vec3 aB;layout(location=2)in vec2 aS;uniform mat4 uVP;uniform vec3 uCam;uniform float uPix;out vec3 vP;
@@ -606,7 +600,7 @@ void main(){
  float ndl=dot(n,MOON),lp=step(.5,vD.x)*step(vD.x,3.5);
  alb=mix(alb,vec3(dot(alb,vec3(.3,.5,.2)))*vec3(.8,1.05,.7),.2*uDay)*(1.+2.2*uDay);
  /* street lamps light the crowns from below and shine through the leaves, turning them yellow-green */
- vec3 lg=glw(vP),c=alb*(MC*2.2*sd*(max(ndl,0.)+tr*max(-ndl,0.)*.5)+amb(n)*mix(1.8,2.6,(1.-lp)*(1.-uDay))+lg*(1.5-.7*n.y))+alb*vec3(1.7,1.35,.5)*lg*(tr*1.7*lp*exp(-max(vP.y-4.,0.)*.16))+alb*lp*tr*dlt(vP,V);
+ vec3 lg=glw(vP)+lpl(vP)*.55*exp(-max(vP.y-9.,0.)*.2),c=alb*(MC*2.2*sd*(max(ndl,0.)+tr*max(-ndl,0.)*.5)+amb(n)*mix(1.8,2.6,(1.-lp)*(1.-uDay))+lg*(1.5-.7*n.y))+alb*vec3(1.7,1.35,.5)*lg*(tr*1.7*lp*exp(-max(vP.y-4.,0.)*.16))+alb*lp*tr*dlt(vP,V);
  o=vec4(fog(c,vec3(0.),dist,-V),al);}`;
 /* vehicle lights: aD = (heading x, heading z, kind); kind -1 hidden, 0 lamp, 1+hue a bus's coloured lights */
 const CAR_V=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aD;uniform mat4 uVP;uniform float uPx,uMax,uEm;uniform vec3 uCam;out vec3 vC;
@@ -988,7 +982,7 @@ function buildWorld(D){
   for(const b of BIN)if(b.own)b.own(b.r,b.H0);
   /* World Trade Center: the flat stone spine behind each round tower and the open crown ring */
   for(const cx of[-702.5,-642.5]){prism([[cx-8,-1117],[cx+8,-1117],[cx+8,-1112],[cx-8,-1112]].reverse(),11,147,13);lt2(cx,-1133,[[14,152],[14,157],[13.3,157],[13.3,152.2]],24,1);glow(cx,157.5,-1133,2.2,0,.95,1);glow(cx,155,-1133,26,.58,.35)}
-  glow(LOT[0],236,LOT[1],85,.87,.75);glow(LOT[0],236,LOT[1],34,.9,.6);
+  glow(LOT[0],232,LOT[1],60,.87,.6);
   /* Independence Memorial Hall: stepped plinth with lions, the national hero's statue in front, light spilling between the columns */
   if(D.LM.indep){const f=frame2(dec(D.LM.indep,0)),V=[-f.uz,f.ux],P=(p,q)=>[f.cx+f.ux*p+V[0]*q,f.cz+f.uz*p+V[1]*q];for(const[e,h]of[[6,.6],[4,1.2],[2,1.9]])bx(f.cx,f.cz,f.ux,f.uz,f.a+e,f.b+e,0,h,0);
    for(const s of[-1,1])for(const t of[-1,1])for(let k=0;k<7;k++){const[x,z]=P(s*(f.a+5)*(k/6*2-1),t*(f.b+5));if(s>0){bx(x,z,f.ux,f.uz,.8,.45,.6,1.5,0);bx(x+f.ux*.6,z+f.uz*.6,f.ux,f.uz,.42,.4,1.4,2.3,0)}}
@@ -1060,7 +1054,11 @@ function buildWorld(D){
    if(m!==undefined)c.arc((b[i]+EXT)*q,(b[i+1]+EXT)*q,Math.max(.6,b[i+2]*(m?.2:.45)*q),0,7);else if(b.cyl)c.arc((b.x+EXT)*q,(b.z+EXT)*q,Math.max(1,b.rad(b.y0+(b.top-b.y0)*.4)*q),0,7);else b.r.forEach((p,k)=>c[k?'lineTo':'moveTo']((p[0]+EXT)*q,(p[1]+EXT)*q));c.fill()}
   /* green: closeness to a road, four strokes of growing width on top of each other */
   c.globalCompositeOperation='lighter';c.lineCap=c.lineJoin='round';const pr=RW.map(()=>new Path2D()),ln=(P,p)=>p.forEach((a,i)=>P[i?'lineTo':'moveTo']((a[0]+EXT)*q,(a[1]+EXT)*q));for(const r of RJ)if(!r.br)ln(pr[r.c],r.p);for(const r of D.RL)ln(pr[4],dec(r,0));
-  for(const[w,v]of[[8,100],[18,60],[32,45],[52,35]]){c.strokeStyle=`rgb(0,${v},0)`;pr.forEach((P,k)=>{c.lineWidth=(RW[k]+w)*q;c.stroke(P)})}}
+  for(const[w,v]of[[8,100],[18,60],[32,45],[52,35]]){c.strokeStyle=`rgb(0,${v},0)`;pr.forEach((P,k)=>{c.lineWidth=(RW[k]+w)*q;c.stroke(P)})}
+  /* lamp pools, in a map of their own so the shadow march above stays on a two-channel texture */
+  LPC=document.createElement('canvas');LPC.width=LPC.height=HN;const l=LPC.getContext('2d');l.fillStyle='#000';l.fillRect(0,0,HN,HN);l.globalCompositeOperation='lighter';
+  const sp=document.createElement('canvas');sp.width=sp.height=32;const g=sp.getContext('2d'),gr=g.createRadialGradient(16,16,0,16,16,16);for(let i=0;i<=8;i++)gr.addColorStop(i/8,`rgba(255,0,0,${i<8?Math.exp(-6*i*i/64):0})`);g.fillStyle=gr;g.fillRect(0,0,32,32);
+  for(let i=0;i<PT.length;i+=7)if(PT[i+6]==0&&PT[i+1]<22&&PT[i+3]<5&&PT[i+4]<.2){const R=PT[i+1]<3?12:24;l.globalAlpha=Math.min(1,PT[i+3]/2.6);l.drawImage(sp,(PT[i]+EXT-R)*q,(PT[i+2]+EXT-R)*q,2*R*q,2*R*q)}}
  /* lamp light map: roads stroked wide and blurred */
  const LN=1024,ls=LN/(2*EXT),raw=document.createElement('canvas');raw.width=raw.height=LN;const h=raw.getContext('2d');
  h.fillStyle='#000';h.fillRect(0,0,LN,LN);h.globalCompositeOperation='lighter';h.lineCap=h.lineJoin='round';
@@ -1079,11 +1077,11 @@ function buildWorld(D){
  m.strokeStyle='#6c5f86';m.setLineDash([6,4]);for(const r of D.RL){m.lineWidth=2;mp(dec(r,0));m.stroke()}m.setLineDash([]);
  for(const rd of D.R){m.strokeStyle=rd[0]<=1?'#d08a3a':rd[0]<=3?'#8a7a62':'#4b505b';m.lineWidth=Math.max(1,RW[rd[0]]*s2*1.2);mp(dec(rd,4));m.stroke()}
 }
-const CARS_=[],TRI=[{},{}],ROOF={};let HMC;
+const CARS_=[],TRI=[{},{}],ROOF={};let HMC,LPC;
 
 /* ================= gl setup ================= */
 function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){const e=gl.getShaderInfoLog(o);window.__err.push(e+' @ '+s.slice(0,160));throw new Error(e)}return o}
-const TU={uN:0,uS:1,uB:2,uM:3,uLM:5,uRf:6,uD:7,uG:8,uHM:9,uSg:10,uLf:11};
+const TU={uN:0,uS:1,uB:2,uM:3,uLM:5,uRf:6,uD:7,uG:8,uHM:9,uSg:10,uLf:11,uLP:12};
 function prog(v,f){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'#version 300 es\n'+v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,'#version 300 es\nprecision highp float;precision highp sampler2D;\n'+f));gl.linkProgram(p);
  if(!gl.getProgramParameter(p,gl.LINK_STATUS)){const e=gl.getProgramInfoLog(p);window.__err.push(e);throw new Error(e)}
  const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name)}
@@ -1160,6 +1158,7 @@ function initGL(){
  gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,signAtlas());gl.generateMipmap(gl.TEXTURE_2D);texP(gl.LINEAR_MIPMAP_LINEAR,gl.CLAMP_TO_EDGE);
  gl.activeTexture(gl.TEXTURE11);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,leafAtlas());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);texP(gl.LINEAR_MIPMAP_LINEAR,gl.CLAMP_TO_EDGE);
  gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RG8,gl.RG,gl.UNSIGNED_BYTE,HMC);gl.generateMipmap(gl.TEXTURE_2D);texP(gl.LINEAR_MIPMAP_LINEAR,gl.CLAMP_TO_EDGE);HMC.width=0;HMC=null;
+ gl.activeTexture(gl.TEXTURE12);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,LPC);gl.generateMipmap(gl.TEXTURE_2D);texP(gl.LINEAR_MIPMAP_LINEAR,gl.CLAMP_TO_EDGE);LPC.width=0;LPC=null;
  vE=gl.createVertexArray();
  vB=gl.createVertexArray();gl.bindVertexArray(vB);vbuf(BM.v.a.subarray(0,BM.v.length));attr(0,3,40,0);attr(1,3,40,12);attr(2,4,40,24);vbuf(tileUp(BM),gl.ELEMENT_ARRAY_BUFFER);nB=BM.i.length;BM.v=BM.i=null;
  vR=gl.createVertexArray();gl.bindVertexArray(vR);vbuf(new Float32Array(RM.v));attr(0,3,28,0);attr(1,4,28,12);nR=RM.i.length;nPv=RM.p.length;vbuf(new Uint32Array(RM.i.concat(RM.p)),gl.ELEMENT_ARRAY_BUFFER);
