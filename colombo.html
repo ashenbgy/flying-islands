@@ -180,7 +180,7 @@ vec3 skyB(vec3 d){
 vec3 amb(vec3 n){vec3 a=mix(vec3(.012,.018,.035),vec3(.026,.045,.1),n.y*.5+.5)+vec3(.03,.016,.006)*(.5-.5*n.y);
  return mix(a,mix(uAG,uAS,n.y*.5+.5),uDay)*(1.-.35*uRain*uDay)+vec3(.5,.55,.75)*uFlash;}
 /* haze: a thin even part plus a humid layer that thins out with height (150 m scale), summed along the ray */
-vec3 fog(vec3 c,vec3 e,float d,vec3 rd){float t=clamp(rd.y*d/150.,-abs(uCam.y)/150.,60.),hh=exp(-abs(uCam.y)/150.)*(abs(t)<.001?1.:(1.-exp(-t))/t),f=1.-exp(-d*(mix(.0001,.0007,uRain)+hh*mix(.00026,.0006,uRain)));return mix(c,skyB(rd),f)+e*(1.-f*.7)*mix(1.,.1,uDay);}
+vec3 fog(vec3 c,vec3 e,float d,vec3 rd){float t=clamp(rd.y*d/150.,-abs(uCam.y)/150.,60.),hh=exp(-abs(uCam.y)/150.)*(abs(t)<.001?1.:(1.-exp(-t))/t),f=1.-exp(-d*(mix(.00013,.0007,uRain)+hh*mix(.00031,.0006,uRain)));return mix(c,skyB(rd),f)+e*(1.-f*.7)*mix(1.,.1,uDay);}
 vec2 muv(vec3 p){return p.xz/${2*EXT}.+.5;}
 /* light thrown on the ground by the street lamps, splatted top-down */
 vec3 glw(vec3 p){return texture(uLM,muv(p)).rgb*mix(1.,.06,uDay);}
@@ -551,20 +551,22 @@ const PROP_V=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(l
 void main(){float c=cos(aB.x),s=sin(aB.x);vec3 p=aP*aB.yzw;vL=aP;vP=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z)+aA.xyz;vN=vec3(c*aN.x+s*aN.z,aN.y,-s*aN.x+c*aN.z);vK=vec2(aK,aA.w);gl_Position=uVP*vec4(vP,1.);}`;
 const PROP_F=COMMON+`in vec3 vP,vN,vL;flat in vec2 vK;out vec4 o;
 void main(){vec3 V=uCam-vP;float d=length(V),k=vK.x,h=vK.y,sp=.04;V/=d;vec3 n=normalize(vN),a=vec3(.02),e=vec3(0.);
- if(k>8.5){float x=vL.x/2.2,z=clamp((vL.z-2.)/13.,0.,1.);o=vec4(vec3(1.,.82,.58)*max(1.-x*x/(.12+z),0.)*smoothstep(0.,.08,z)*(1.-z)*(1.-z)*.16*(1.-uDay),1.);return;}
+ if(k>8.5){ /* light on the road: two headlamp beams that widen and merge, and the red glow behind; vN.y runs from the vehicle outwards */
+  float z=clamp(vN.y,0.,1.),x=abs(vL.x)-.6*(1.-z),f=smoothstep(0.,.08,z)*(1.-z)*(1.-z)*(1.-uDay);
+  o=vec4(k>9.5?vec3(1.,.05,.02)*.13*exp(-vL.x*vL.x*1.3)*f:vec3(1.,.82,.58)*.26*exp(-x*x/(.06+z*1.1))*f*smoothstep(2.2,1.5,abs(vL.x)),1.);return;}
  if(k<.5){ /* roof box: air conditioner, concrete, duct */
   a=h<.5?vec3(.24,.24,.23):h<1.5?vec3(.15,.145,.135):vec3(.2,.21,.22);a*=.8+.3*n3q(vP*3.);
   if(h<.5){float r=n.y>.5?length(vL.xz):length(vec2(vL.x,vL.y-.5));a*=1.-.75*step(r,.4)*step(.4,abs(n.y)+abs(n.z))*(.6+.4*step(.5,fract(r*12.)));}}
  else if(k<1.5){a=h<.34?vec3(.42):h<.5?vec3(.2,.21,.22):h<.64?vec3(.03):h<.76?vec3(.26,.03,.025):h<.88?vec3(.03,.07,.2):vec3(.05,.14,.08);sp=.06;}  /* paint */
- else if(k<2.5){a=vec3(.012,.015,.02);sp=.12;}                      /* glass */
- else if(k<3.5)a=vec3(.012);                                        /* tyres, trim */
+ else if(k<2.5){a=vec3(.005,.006,.008);sp=.07;}                      /* glass */
+ else if(k<3.5)a=k>3.3?vec3(.075):vec3(.012);                       /* tyres, trim, rims */
  else if(k<4.5){a=vec3(.3);e=vec3(1.,.9,.7)*2.2;}                   /* headlamp */
  else if(k<5.5){a=vec3(.2,.01,.01);e=vec3(1.,.05,.02)*1.1;}         /* tail lamp */
  else if(k<6.5){a=h<.8?vec3(.3,.025,.02):vec3(.36,.36,.34);sp=.05;} /* bus paint: red or white */
  else if(k<7.5){a=vec3(.02);sp=.1;e=vec3(1.,.8,.55)*.35;}           /* bus windows, lit inside */
  else{a=h<.4?vec3(.26,.03,.025):h<.7?vec3(.04,.18,.07):vec3(.03,.07,.25);sp=.05;} /* tuk-tuk paint */
  e*=mix(1.,.12,uDay);float l=max(dot(n,MOON),0.);if(l>0.&&k<.5)l*=shd(vP+vec3(0.,1.,0.));
- vec3 R=reflect(-V,n);R.y=abs(R.y);vec3 c=a*(MC*l*2.2+amb(n)*2.+glw(vP)*(k<.5?.15:1.2)+dlt(vP,n))+skyB(R)*(sp+(1.-sp)*pow(1.-max(dot(n,V),0.),5.))*(k<.5?0.:.8);
+ vec3 R=reflect(-V,n);R.y=abs(R.y);vec3 c=a*(MC*l*2.2+amb(n)*2.+glw(vP)*(k<.5?.15:1.2)+lpl(vP)*(k<.5?0.:.8)*(.55+.45*n.y)+dlt(vP,n))+skyB(R)*(sp+(1.-sp)*pow(1.-max(dot(n,V),0.),5.))*(k<.5?0.:.8);
  o=vec4(fog(c,e,d,-V),1.);}`;
 /* trees: vertex = pos3, normal3, (part, u, v); instance = (x, z, scale, turn). Parts: 0 trunk, 1 crown, 2 frond, 3 leaf spray (pos = its centre, normal = offset of the corner), 4 grass blade, 5 extra frond.
    Near a tree its crown shrinks to a dark core while the leaf sprays grow out of it, so nothing pops; uLd = (distance where sprays end, where trees end) */
@@ -625,7 +627,8 @@ void main(){if(aD.z<-.5){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vC=vec3(0
  vec4 cp=uVP*vec4(aP,1.);gl_Position=cp;float f=dot(vec3(aD.x,0.,aD.y),normalize(uCam-aP)),s=1.3;
  vec3 c=f>0.?vec3(1.,.88,.7)*(.3+2.2*f*f):vec3(1.,.05,.02)*(.3+1.3*f*f);
  if(aD.z>.5){c=hue(aD.z-1.)*.45;s=4.;}
- float sz=s*uPx/max(cp.w,.1);c*=min(1.,sz*sz/3.)*exp(-cp.w*.00012)*(.35+.65*uEm);gl_PointSize=clamp(sz*2.,1.5,uMax);vC=c;}`;
+ float sz=s*uPx/max(cp.w,.1);c*=min(1.,sz*sz/3.)*exp(-cp.w*.00012)*(.35+.65*uEm)*smoothstep(26.,9.,sz);  /* close up the modelled lamps take over */
+ sz*=mix(1.,.6,smoothstep(3.,16.,sz));gl_PointSize=clamp(sz*2.,1.5,uMax);vC=c;}`;
 const PT_F=`in vec3 vC;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;o=vec4(vC*(exp(-r*6.)*.6+exp(-r*40.)*1.5),1.);}`;
 const DOWN_F=`in vec2 vU;out vec4 o;uniform sampler2D uS;uniform vec2 uPx;uniform float uTh;
 void main(){vec2 uv=vU*.5+.5;vec3 c=texture(uS,uv).rgb*4.+texture(uS,uv+uPx).rgb+texture(uS,uv-uPx).rgb+texture(uS,uv+vec2(uPx.x,-uPx.y)).rgb+texture(uS,uv-vec2(uPx.x,-uPx.y)).rgb;c*=.125;
@@ -651,8 +654,10 @@ void main(){vec2 uv=vU*.5+.5;vec2 g=uPx*3.;
  c=clamp(c+(c-n*.25)*.55,0.,1.);
  /* film look (L): the edges streak a little with speed */
  if(mb>.0005){for(int i=1;i<6;i++)c+=tm(texture(uS,uv-vU*mb*float(i)*.2).rgb+b);c/=6.;}
- c=mix(c,c*c*(3.-2.*c),.4);
- c=mix(vec3(dot(c,vec3(.25,.6,.15))),c,1.15);c+=vec3(0.,.002,.009);
+ /* grade: a firmer curve through the middle, shadows lifted a touch towards blue so nothing goes to pure black, and a soft shoulder in place of clipped whites */
+ c=mix(c,c*c*(3.-2.*c),.5);
+ c=mix(vec3(dot(c,vec3(.25,.6,.15))),c,1.18);c+=vec3(.012,.016,.028)*pow(1.-clamp(dot(c,vec3(.33)),0.,1.),10.);
+ {vec3 h=max(c-.78,0.);c=min(c,.78)+h/(1.+h*1.6);}
  c*=1.-.4*smoothstep(.45,1.5,length(vU*vec2(.9,1.)));
  c+=(fract(sin(dot(gl_FragCoord.xy+fract(uT)*71.,vec2(12.9898,78.233)))*43758.5453)-.5)*mix(.008,.032,uFilm.x);
  o=vec4(c*uFade,1.);}`;
@@ -1150,6 +1155,16 @@ function drawCity(e,small,far){const L=[];for(const T of TILES){T.d=away(T,e);if
 function boxes(L){const v=[];for(const[c,h,k,tx=1,tz=1]of L){const P=(x,y,z)=>[c[0]+x*h[0]*(y>0?tx:1),c[1]+y*h[1],c[2]+z*h[2]*(y>0?tz:1)];
   for(const[a,b,d,e]of[[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]],[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]],[[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]],[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]]]){
    const A=P(...a),B=P(...b),D=P(...d),E=P(...e),n=nrm(cross([B[0]-A[0],B[1]-A[1],B[2]-A[2]],[E[0]-A[0],E[1]-A[1],E[2]-A[2]]));for(const q of[A,B,D,A,D,E])v.push(...q,...n,k)}}return new Float32Array(v)}
+/* a rounded body: cross-sections [z, bottom, top, half width] joined along z; e squares the sections off (1 = oval); kind may depend on where a triangle sits */
+function loft(S,kind,e=.55,N=16){const v=[],pw=q=>Math.sign(q)*Math.abs(q)**e,R=S.map(([z,b,t,w])=>[...Array(N).keys()].map(i=>{const a=(i+.5)/N*6.28318;return[w*pw(Math.cos(a)),(b+t)/2+(t-b)/2*pw(Math.sin(a)),z]}));
+ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],L=S.length-1,nm=(s,i)=>nrm(cross(sub(R[s][(i+1)%N],R[s][(i+N-1)%N]),sub(R[Math.min(L,s+1)][i],R[Math.max(0,s-1)][i])));
+ const tri=(P,Q)=>{const c=[0,1,2].map(k=>(P[0][k]+P[1][k]+P[2][k])/3),k=typeof kind=='function'?kind(...c):kind;P.forEach((p,i)=>v.push(...p,...Q[i],k))};
+ for(let s=0;s<L;s++)for(let i=0;i<N;i++){const j=(i+1)%N,A=R[s][i],B=R[s][j],C=R[s+1][j],D=R[s+1][i],a=nm(s,i),b=nm(s,j),c=nm(s+1,j),d=nm(s+1,i);tri([A,B,C],[a,b,c]);tri([A,C,D],[a,c,d])}
+ for(const[s,o]of[[0,-1],[L,1]])for(let i=1;i<N-1;i++){const P=[R[s][0],R[s][i],R[s][i+1]],n=[0,0,o];tri(o>0?P:P.reverse(),[n,n,n])}return v}
+/* wheels: a dark arch, a round tyre and a metal rim on each side */
+function wheels(x,zs,r,hw){const v=[],n=14,disc=(sx,X,z,R,k)=>{for(let i=0;i<n;i++){const P=[i,i+1].map(q=>[X,r+R*Math.sin(q/n*6.28318),z+R*Math.cos(q/n*6.28318)]);if(sx>0)P.reverse();for(const p of[[X,r,z],...P])v.push(...p,sx,0,0,k)}};
+ for(const s of x?[-1,1]:[0])for(const z of zs){for(let i=0;i<n;i++){const q=[i,i+1].map(j=>[Math.sin(j/n*6.28318),Math.cos(j/n*6.28318)]),p=(j,h)=>[s*x+h*hw,r+r*q[j][0],z+r*q[j][1],0,q[j][0],q[j][1],3];for(const w of[[0,-1],[1,-1],[1,1],[0,-1],[1,1],[0,1]])v.push(...p(...w))}
+  for(const o of s?[s]:[-1,1]){if(s)disc(o,s*(x+hw*.55),z,r*1.2,3);disc(o,s*x+o*hw,z,r,3);disc(o,s*x+o*(hw+.006),z,r*.56,3.4)}}return v}
 /* a mesh plus its own instance buffer; off = where this cell's copies start */
 function propVAO(vb,ib,off){const a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,vb);attr(0,3,28,0);attr(1,3,28,12);attr(2,1,28,24);gl.bindBuffer(gl.ARRAY_BUFFER,ib);attr(3,4,32,off);attr(4,4,32,off+16);gl.vertexAttribDivisor(3,1);gl.vertexAttribDivisor(4,1);return a}
 const RCELL=[];
@@ -1190,7 +1205,7 @@ function initGL(){
   for(const[k,a]of cells){all.set(a,off);const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,vb);attr(0,3,36,0);attr(1,3,36,12);attr(2,3,36,24);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
    gl.bindBuffer(gl.ARRAY_BUFFER,ins);attr(3,4,16,off*4);gl.vertexAttribDivisor(3,1);const[i,j]=k.split(',').map(Number);TREES.push({v,n:M.i.length,n0:M.n0,c:a.length/4,x0:i*500-15,x1:i*500+515,y0:0,y1:24,z0:j*500-15,z1:j*500+515});off+=a.length}
   gl.bindBuffer(gl.ARRAY_BUFFER,ins);gl.bufferData(gl.ARRAY_BUFFER,all,gl.STATIC_DRAW)});
- VEH.forEach((V,i)=>{const m=boxes(VMESH[i]);V.m=m.length/7;V.b=vbuf(V.a,gl.ARRAY_BUFFER,gl.DYNAMIC_DRAW);V.v=propVAO(vbuf(m),V.b,0);const B=[];for(const[x,z]of[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]])B.push(x*2.2,.05,z*13+2,0,1,0,9);V.g=propVAO(vbuf(new Float32Array(B)),V.b,0)});
+ VEH.forEach((V,i)=>{const m=i>4?new Float32Array(VNEAR[i-5]()):boxes(VMESH[i]);V.m=m.length/7;V.b=vbuf(V.a,gl.ARRAY_BUFFER,gl.DYNAMIC_DRAW);V.v=propVAO(vbuf(m),V.b,0);const B=[];for(const[x,z]of[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]])B.push(x*2.2,.2,z*13+[2,1.2,5,2,2,2,1.2,5][i],0,z,0,9);if(i!=3)for(const[x,z]of[[-1,0],[1,1],[1,0],[-1,0],[-1,1],[1,1]])B.push(x*1.8,.2,-z*5-[2,1.2,5,2,2,2,1.2,5][i],0,z,0,10);V.g=propVAO(vbuf(new Float32Array(B)),V.b,0)});
  {const bx=vbuf(boxes([[[0,.5,0],[.5,.5,.5],0]])),all=vbuf(new Float32Array(Object.values(ROOF).flat()));let off=0;for(const[k,a]of Object.entries(ROOF)){const[i,j]=k.split(',').map(Number);RCELL.push({v:propVAO(bx,all,off*4),n:a.length/8,x0:i*500-5,x1:i*500+505,y0:0,y1:Math.max(...a.filter((_,q)=>q%8==1))+4,z0:j*500-5,z1:j*500+505});off+=a.length}}
  {const a=new Float32Array(NRAIN*8);for(let i=0;i<NRAIN;i++){const x=Math.random(),y=Math.random(),z=Math.random();a.set([x,y,z,0,x,y,z,1],i*8)}vRain=gl.createVertexArray();gl.bindVertexArray(vRain);vbuf(a);attr(0,4,16,0)}
  vW=gl.createVertexArray();gl.bindVertexArray(vW);vbuf(new Float32Array(WV));attr(0,3,32,0);attr(1,3,32,12);attr(2,2,32,24);vbuf(new Uint32Array(WI),gl.ELEMENT_ARRAY_BUFFER);nW=WI.length;WV.length=WI.length=0;
@@ -1245,7 +1260,7 @@ function moving(dt){let k=0;const put=(x,y,z,sz,h,sa)=>{const q=k++*7;MOVB[q]=x;
  const J=mode==1&&JOB&&!JOB.done?JOB:null,Q=J&&(J.ph?J.b:J.a),g=J&&ghostAt(J);put(...Q?[Q[0],16+2*Math.sin(TIME*3),Q[2],7,J.ph?.33:.1,.9]:[0,-1e4,0,0,0,0]);put(...g?[g[0],g[1],g[2],1.4,.55,.6]:[0,-1e4,0,0,0,0]);
  gl.bindBuffer(gl.ARRAY_BUFFER,movBuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,MOVB)}
 /* bodies for the vehicles within 300 m: car, tuk-tuk, bus, and (filled by moving()) the front and the coaches of trains; further off only their lamps show */
-const VMAX=160,VEH=[0,1,2,3,4].map(()=>({n:0,a:new Float32Array(VMAX*8)}));
+const VMAX=160,VEH=[0,1,2,3,4,5,6,7].map(()=>({n:0,a:new Float32Array(VMAX*8)}));
 const WH=(x,z,r)=>[-1,1].flatMap(s=>z.map(q=>[[s*x,r,q],[.1,r,r],3])),LP2=(x,y,z,w,k)=>[-1,1].map(s=>[[s*x,y,z],[w,.08,.04],k]);
 const VMESH=[[[[0,.56,0],[.85,.27,2.05],1,.95,.96],[[0,1.07,-.2],[.76,.25,1.2],2,.82,.62],[[0,1.335,-.2],[.62,.02,.74],1],...WH(.78,[-1.3,1.3],.32),...LP2(.6,.6,2.04,.17,4),...LP2(.62,.66,-2.04,.16,5)],
  [[[0,.62,-.35],[.62,.34,.9],8],[[0,.62,.85],[.4,.34,.4],8,.6,.3],[[0,1.3,.62],[.5,.35,.04],2],[[0,1.7,-.25],[.64,.06,1.05],3,.9,.9],[[0,1.3,-1.18],[.6,.36,.06],3],...WH(.58,[-.8],.24),[[0,.24,1],[.06,.24,.24],3],[[0,.75,1.2],[.1,.1,.06],4],...LP2(.5,.55,-1.26,.09,5)],
@@ -1253,13 +1268,23 @@ const VMESH=[[[[0,.56,0],[.85,.27,2.05],1,.95,.96],[[0,1.07,-.2],[.76,.25,1.2],2
  /* train front: its nose is at z = 2 like a car's, so it can share the headlight beam */
  [[[0,.8,-8],[1.15,.3,9.5],3],[[0,1.65,-8],[1.4,.6,10],1],[[0,2.85,-8],[1.4,.6,10],1,.97,.9],[[0,2.85,-8],[1.1,.42,9.9],2,1,.929],[[0,2.25,-8],[1.41,.06,10.01],6],[[0,2.8,-9.5],[1.405,.36,7],7],...[...Array(6).keys()].map(i=>[[0,2.8,-16.3+i*2.7],[1.415,.37,.35],1]),[[0,3.58,-8.2],[1.3,.14,8.9],6,.7,.97],...WH(.75,[-15.6,-13.8,-2.2,-.4],.42),...LP2(.95,1.6,2.02,.17,4)],
  [[[0,.8,0],[1.15,.3,9.6],3],[[0,1.65,0],[1.4,.6,9.9],1],[[0,2.3,0],[1.41,.06,9.9],6],[[0,2.75,0],[1.36,.42,9.8],7],...[...Array(9).keys()].map(i=>[[0,2.75,-9.6+i*2.4],[1.39,.42,.35],1]),[[0,3.3,0],[1.4,.15,9.9],1],[[0,3.6,0],[1.38,.16,9.85],6,.7,.99],[[0,2,10.4],[.6,1,.6],3],...WH(.75,[-7.6,-5.8,5.8,7.6],.42),...LP2(1,1.5,-9.92,.13,5)]];
+/* the same car, tuk-tuk and bus with rounded bodies, for those close to the drone (slots 5 to 7) */
+const VNEAR=[()=>[...loft([[-2.08,.42,.66,.6],[-2,.32,.82,.76],[-1.7,.26,.92,.84],[-.9,.24,.92,.86],[.7,.24,.89,.86],[1.5,.26,.8,.84],[1.95,.32,.68,.76],[2.09,.4,.56,.58]],1,.42),
+  ...loft([[-1.62,.82,.88,.58],[-1.1,.82,1.27,.66],[-.45,.82,1.38,.68],[.2,.82,1.35,.67],[1.02,.8,.86,.62]],(x,y,z)=>y>1.24||Math.abs(z+.4)<.09&&Math.abs(x)>.5?1:2,.6,20),...wheels(.79,[-1.3,1.3],.32,.1),
+  ...boxes([...LP2(.5,.58,2.02,.14,4),...LP2(.52,.68,-2.02,.14,5),[[0,.46,2.05],[.34,.06,.05],3],[[0,.4,-2.04],[.5,.05,.05],3],...LP2(.78,.95,.62,.08,1)])],
+ ()=>[...loft([[-1.24,.42,.8,.5],[-1.12,.3,.98,.61],[-.3,.28,.95,.64],[-.1,.28,.6,.63],[.4,.28,.6,.58],[.62,.3,1,.5],[1,.4,.98,.34],[1.2,.52,.82,.16]],8),
+  ...loft([[-1.26,1.46,1.58,.5],[-1.1,1.42,1.76,.62],[0,1.5,1.82,.65],[.55,1.48,1.72,.6],[.74,1.5,1.58,.5]],3),...wheels(.54,[-.8],.24,.07),...wheels(0,[1],.24,.05),
+  ...boxes([[[0,1.2,-1.14],[.56,.3,.04],3],[[0,1.24,.66],[.47,.27,.02],2],[[0,.95,-.75],[.5,.24,.1],3],...[-1,1].flatMap(s=>[[[s*.52,1.25,.64],[.03,.3,.03],8],[[s*.6,1.2,-.35],[.02,.3,.03],3]]),[[0,.76,1.2],[.1,.1,.05],4],...LP2(.42,.62,-1.21,.08,5)])],
+ ()=>[...loft([[-5.06,.5,2.6,1.02],[-4.9,.36,2.8,1.16],[-4.4,.33,2.84,1.2],[4.4,.33,2.84,1.2],[4.9,.36,2.78,1.16],[5.06,.5,2.55,1.02]],6,.28,20),
+  ...loft([[-5.08,1.6,2.36,.98],[-4.91,1.52,2.42,1.175],[-4.4,1.5,2.44,1.215],[4.4,1.5,2.44,1.215],[4.91,1.42,2.42,1.175],[5.085,1.4,2.36,.98]],(x,y,z)=>z>4.95?2:7,.16,20),...wheels(1.13,[-3.2,3.2],.48,.1),
+  ...boxes([...[-1,1].flatMap(s=>[-3.6,-2.4,-1.2,0,1.2,2.4,3.6].map(z=>[[s*1.2,1.97,z],[.03,.48,.06],6])),...LP2(.78,.8,5.03,.2,4),...LP2(.82,.95,-5.03,.16,5),[[0,2.56,5.02],[.6,.09,.05],7],[[0,.52,5.03],[.8,.07,.05],3],...LP2(1.3,2.05,4.95,.07,3)])]];
 function traffic(dt){for(const V of VEH)V.n=0;for(let k=0;k<nCar;k++){const c=CARS[k],R=CARP[c.r],p=R.p,cm=R.cum;c.s+=c.v*c.d*dt;if(c.s>R.len)c.s-=R.len;else if(c.s<0)c.s+=R.len;
  let i=c.i||1;while(i<p.length-1&&cm[i]<c.s)i++;while(i>1&&cm[i-1]>c.s)i--;c.i=i;
  const a=p[i-1],b=p[i],l=(cm[i]-cm[i-1])||1,t=(c.s-cm[i-1])/l,dx=(b[0]-a[0])/l*c.d,dz=(b[1]-a[1])/l*c.d,o=(R.hu?R.hu[c.s/4|0]:R.w)*c.o,x=mix(a[0],b[0],t)+dz*o,z=mix(a[1],b[1],t)-dx*o;
  /* a car shows two lamps, a tuk-tuk one, a bus two wide-set lamps and its coloured interior lights */
  const sp=[.75,0,1.1][c.kd],put=(j,lat,y,kind)=>{const q=k*18+j*6;CB[q]=x+dz*lat;CB[q+1]=y;CB[q+2]=z-dx*lat;CB[q+3]=dx;CB[q+4]=dz;CB[q+5]=kind};
  if(R.ins&&R.ins(c.s)){for(const j of[0,1,2])put(j,0,0,-1);continue} /* out of sight while passing through a building */
- const ey=R.el?R.el(c.s):0;if(k<nCar*QP().cars&&Math.abs(x-pos[0])<300&&Math.abs(z-pos[2])<300&&VEH[c.kd].n<VMAX){const V=VEH[c.kd];V.a.set([x,ey+.16,z,c.hu*7%1,Math.atan2(dx,dz),1,1,1],V.n++*8)}put(0,sp,.85+ey,0);put(1,-sp,.85+ey,c.kd==1?-1:0);put(2,0,2.4+ey,c.kd==2?1+c.hu:-1)}
+ const ey=R.el?R.el(c.s):0;if(k<nCar*QP().cars&&Math.abs(x-pos[0])<300&&Math.abs(z-pos[2])<300&&VEH[c.kd].n<VMAX){const V=VEH[c.kd+(QL&&Math.hypot(x-pos[0],pos[1],z-pos[2])<80?5:0)];V.a.set([x,ey+.16,z,c.hu*7%1,Math.atan2(dx,dz),1,1,1],V.n++*8)}put(0,sp,.85+ey,0);put(1,-sp,.85+ey,c.kd==1?-1:0);put(2,0,2.4+ey,c.kd==2?1+c.hu:-1)}
  gl.bindBuffer(gl.ARRAY_BUFFER,carBuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,CB);for(const V of VEH)if(V.n){gl.bindBuffer(gl.ARRAY_BUFFER,V.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,V.a,0,V.n*8)}}
 
 /* ================= camera, flight, input ================= */
@@ -1621,7 +1646,7 @@ function render(now){
  if(QL>0&&nW){u=use(P.wire);gl.uniform1f(u.uPix,2*th/H);gl.bindVertexArray(vW);gl.drawElements(gl.TRIANGLES,nW,gl.UNSIGNED_INT,0)}
  gl.enable(gl.POLYGON_OFFSET_FILL);u=use(P.road);gl.uniform4f(u.uRp,1/W,1/H,0,1);gl.bindVertexArray(vR);gl.polygonOffset(-1,-3);gl.drawElements(gl.TRIANGLES,nPv,gl.UNSIGNED_INT,nR*4);gl.polygonOffset(-1,-6);gl.drawElements(gl.TRIANGLES,nR,gl.UNSIGNED_INT,0);gl.disable(gl.POLYGON_OFFSET_FILL);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);
- if(ENV.day<.95){/* headlight beams on the road */use(P.prop);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-12);for(const V of VEH)if(V.n&&V!=VEH[4]){gl.bindVertexArray(V.g);gl.drawArraysInstanced(gl.TRIANGLES,0,6,V.n)}gl.disable(gl.POLYGON_OFFSET_FILL)}
+ if(ENV.day<.95){/* headlight beams on the road */use(P.prop);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-12);for(const V of VEH)if(V.n&&V!=VEH[4]){gl.bindVertexArray(V.g);gl.drawArraysInstanced(gl.TRIANGLES,0,V==VEH[3]?6:12,V.n)}gl.disable(gl.POLYGON_OFFSET_FILL)}
  u=use(P.pt);gl.uniform1f(u.uPx,H/(2*th));gl.uniform1f(u.uMax,maxPt);gl.bindVertexArray(vPt);gl.drawArrays(gl.POINTS,0,nPt);gl.bindVertexArray(vMov);gl.drawArrays(gl.POINTS,0,nMov);
  u=use(P.ft);gl.uniform1f(u.uPx,H/(2*th));gl.uniform1f(u.uMax,maxPt);gl.bindVertexArray(vFt);gl.drawArrays(gl.POINTS,0,nFt);
  u=use(P.car);gl.uniform1f(u.uPx,H/(2*th));gl.uniform1f(u.uMax,maxPt);gl.bindVertexArray(vCar);gl.drawArrays(gl.POINTS,0,Math.floor(nCar*QP().cars)*3);
