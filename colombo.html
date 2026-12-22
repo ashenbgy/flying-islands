@@ -186,6 +186,8 @@ vec2 muv(vec3 p){return p.xz/${2*EXT}.+.5;}
 vec3 glw(vec3 p){return texture(uLM,muv(p)).rgb*mix(1.,.06,uDay);}
 /* the pool under each lamp, baked once */
 vec3 lpl(vec3 p){return vec3(1.,.62,.3)*texture(uLP,muv(p)).r*(1.-uDay);}
+/* where the coast is in its wave cycle: stretches of shore break at different times */
+float SURF(vec3 p){return uT*.06+n3q(vec3(p.xz*.005,3.))*2.;}
 /* roof heights seen from above: a short march toward the sun or moon gives shade, a blurred look-up gives the darkening beside walls */
 float hgt(vec3 p,float l){return textureLod(uHM,muv(p),l).r*255.;}
 float shd(vec3 p){if(uHQ<.5)return 1.;vec3 L=normalize(vec3(MOON.x,max(MOON.y,.16),MOON.z));float s=1.,t=3.;int N=uHQ>1.5?16:10;float g=uHQ>1.5?1.3:1.5;
@@ -411,9 +413,14 @@ void main(){
  if(pk.z>.5){float ed=min(13.-abs(pk.x),8.5-abs(pk.y));vec3 tar=vec3(.0235,.0235,.0255)*(.8+.4*n2)*(1.+gn*.7)*(1.-.4*smoothstep(.6,.75,n1));
   tar+=vec3(.12,.118,.105)*(ls(abs(fract(pk.x/2.6)-.5)*2.6,.06,fx)*step(3.2,abs(pk.y))*step(abs(pk.y),8.))*(.5+.5*n1);alb=mix(tar,vec3(.075,.073,.068),ls(ed-.15,.15,fx));}
  alb*=mix(1.45,3.2,uDay);
- /* sand where the land meets the sea */
+ /* sand where the land meets water; on the open coast the last wave leaves it dark and shining */
  alb=mix(alb,vec3(.08,.075,.06)*(.8+.4*n1),smoothstep(.97,.8,textureLod(uM,uv,3.).r)*(1.-m.g)*.5);
- vec3 c=alb*(MC*MOON.y*2.2*shd(vP)+(amb(vec3(0.,1.,0.))*mix(3.4,2.,uDay)+glw(vP)+lpl(vP)*2.2)*aoc(vP)+dlt(vP,vec3(0.,1.,0.)));
+ float s5=textureLod(uM,uv,4.5).r,wet=0.;
+ if(s5<.85){const float e=60./10000.;vec2 g=vec2(textureLod(uM,uv+vec2(e,0.),4.5).r-textureLod(uM,uv-vec2(e,0.),4.5).r,textureLod(uM,uv+vec2(0.,e),4.5).r-textureLod(uM,uv-vec2(0.,e),4.5).r);
+  vec2 w=textureLod(uM,uv-normalize(g+1e-5)*e,3.).rg;float sea=smoothstep(.5,.15,w.r)*smoothstep(.5,.15,w.g),b=s5+(n1-.5)*.1;
+  alb=mix(alb,vec3(.1,.088,.066)*(.8+.4*n1)*mix(1.45,3.2,uDay),smoothstep(.8,.66,b)*sea*.85);
+  wet=smoothstep(.04,-.03,b-.6-.035*cos(12.566*(SURF(vP)-.4)))*sea;alb*=1.-.55*wet;}
+ vec3 c=alb*(MC*MOON.y*2.2*shd(vP)+(amb(vec3(0.,1.,0.))*mix(3.4,2.,uDay)+glw(vP)+lpl(vP)*2.2)*aoc(vP)+dlt(vP,vec3(0.,1.,0.)))+skyB(reflect(-V,vec3(0.,1.,0.)))*wet*(.05+.6*pow(1.-V.y,4.));
  /* beyond the mapped area: the suburbs as scattered lights */
  float sub=smoothstep(0.,500.,max(vP.x-3800.,abs(vP.z)-4650.))*(1.-m.g),px=length(fwidth(vP.xz))/18.;
  vec2 ce=floor(vP.xz/18.),q=fract(vP.xz/18.)-.5-(vec2(h21(ce),h21(ce+7.))-.5)*.6;
@@ -430,16 +437,25 @@ void main(){
  vec3 n=normalize(vec3((h0-hx)*amp,1.,(h0-hz)*amp));
  vec2 wd=normalize(vec2(1.,.35));float sw=dot(vP.xz,wd)*.055-uT*1.05,op=(1.-smoothstep(0.,.3,sh))*(1.-lk);
  n=normalize(n-vec3(wd.x,0.,wd.y)*(cos(sw)*.1+cos(sw*1.7+1.3)*.05+cos(dot(vP.xz,vec2(.3,1.))*.08-uT*1.4)*.04)*op/(1.+q0*2.));vec3 R=reflect(-V,n);R.y=abs(R.y);
- float fr=.03+.97*pow(1.-max(dot(n,V),0.),5.),mr=max(dot(R,MOON),0.);
- vec3 rf=skyB(R)*1.5+vec3(.8,.9,1.)*(pow(mr,900.)*60.+pow(mr,60.)*.6);
- /* the city again, upside down, rippled by the swell */
+ float fr=.03+.97*pow(1.-max(dot(n,V),0.),5.);
+ vec3 rf=min(skyB(R)*1.5,vec3(1.5));
+ /* the city again, upside down, rippled by the swell; lights are drawn out into tall streaks, longer on the sea than on the lake */
  vec2 rq=gl_FragCoord.xy*uRp.xy+n.xz*vec2(.6,1.6)*min(.05,25./dist);vec4 rr=vec4(0.);
- if(uHQ>.5)for(int i=0;i<5;i++)rr+=texture(uRf,rq+vec2(0.,(float(i)-2.)*mix(.014,.006,lk)))*.2;else rr=texture(uRf,rq);  /* drawn out downwards, as lights are on water */
- rf=rf*(1.-rr.a)+min(rr.rgb,vec3(4.));
- vec3 body=mix(vec3(0.,.006,.02),vec3(.003,.011,.012),lk)+glw(vP)*.05;
- /* surf rolling onto the beach */
- float ph=fract(sh*8.-uT*.13+h0*.6),brk=n3q(vec3(vP.xz*.12,uT*.3)),lace=smoothstep(.3,.62,n3q(vec3(vP.xz*.9+h0*2.,uT*.25))*.6+n3q(vec3(vP.xz*2.7,uT*.4))*.4),surf=(1.-lk)*(pow(smoothstep(.55,1.,ph),3.)*(.35+.65*lace)*smoothstep(.3,.6,brk)+smoothstep(.45,.7,sh)*lace*smoothstep(.4,.7,n3q(vec3(vP.xz*.4,uT*.6)))*.8)*smoothstep(.03,.2,sh)*smoothstep(.85,.6,sh)*smoothstep(1800.,200.,dist);
- vec3 c=mix(body,rf,fr)+(amb(vec3(0.,1.,0.))*3.+glw(vP)*.6+MC*.25*max(MOON.y,0.))*surf*1.2;
+ if(uHQ>.5){float N=uHQ>1.5?9.:5.,ws=0.;for(float i=0.;i<N;i++){float t=i/(N-1.)*1.4-.5,w=1.-abs(t)*.8;rr+=texture(uRf,rq+vec2(0.,t*mix(.055,.02,lk)))*w;ws+=w;}rr/=ws;}
+ rf=rf*(1.-rr.a)+min(rr.rgb,vec3(4.))*mix(1.4,1.,lk);
+ vec3 body=mix(vec3(0.,.006,.02),vec3(.003,.011,.012),lk)+glw(vP)*.05,c=mix(body,rf,fr);
+ /* the moon (or sun) on the water: a long path of separate glints, laid out by angle so they keep their size on screen; never brighter than its cap */
+ vec2 vh=normalize(-V.xz+1e-5),mh=normalize(MOON.xz);float az=vh.x*mh.y-vh.y*mh.x+(h0-.5)*mix(.09,.025,lk),lg=log(dist)*mix(75.,95.,lk),pw=mix(.075,.045,lk)*(.5+1.6*V.y);
+ float gl=n3q(vec3(az*24.,lg,uT*mix(.9,.4,lk)))*.6+n3q(vec3(az*60.+7.,lg*1.7,uT*mix(1.6,.7,lk)))*.4;
+ gl=mix(.3,smoothstep(.38,.85,gl)*1.3,smoothstep(1.6,.4,fwidth(lg)));
+ c+=mix(vec3(.62,.76,1.),uLC*.8,uDay)*.5*gl*exp(-az*az/(pw*pw))*step(0.,dot(vh,mh))*smoothstep(.75,.1,abs(V.y-MOON.y*.7))*(1.-.85*rr.a)*(1.-.85*uRain)*mix(1.,.7,lk);
+ /* surf: broad patches of foam that run in, thin out and fade; none on lakes, canals and the harbour */
+ float sf=(1.-lk)*smoothstep(.02,.1,sh)*smoothstep(2200.,300.,dist);
+ if(sf>.01){float pn=n3q(vec3(vP.xz*.035,uT*.04))*.6+n3q(vec3(vP.xz*.13,uT*.09+4.))*.4,lace=n3q(vec3(vP.xz*.55+h0*2.,uT*.2))*.6+n3q(vec3(vP.xz*1.9,uT*.35))*.4,fo=0.;
+  for(float i=0.;i<2.;i++){float f=fract(SURF(vP)+i*.5),d=mix(.52,.08,(1.-f)*(1.-f))+(pn-.5)*.16-sh;
+   fo+=smoothstep(-.015,.03,d)*exp(-max(d,0.)*mix(24.,9.,f))*smoothstep(0.,.3,f)*smoothstep(1.,.6,f);}
+  fo*=smoothstep(.3,.68,pn+(lace-.5)*.4)*mix(.6,.2+.8*smoothstep(.2,.75,lace),smoothstep(700.,120.,dist));
+  vec3 L=amb(vec3(0.,1.,0.))*3.+glw(vP)*.6+MC*.25*max(MOON.y,0.);c=mix(c,mix(vec3(dot(L,vec3(.33))),L,.35)*1.25,min(fo*sf,.85));}
  o=vec4(fog(c,vec3(0.),dist,-V),1.);}`;
 /* roads: vertex = pos3, (u along, v across, class, width); class 8 = pavement, v = 0 at the kerb; +10 = inside a junction, no lines; +20 = zebra crossing */
 const RD_V=`layout(location=0)in vec3 aP;layout(location=1)in vec4 aD;uniform mat4 uVP;out vec3 vP;out vec4 vD;void main(){vP=aP;vD=aD;gl_Position=uVP*vec4(aP,1.);}`;
