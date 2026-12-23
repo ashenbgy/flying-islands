@@ -24,30 +24,40 @@ h1{margin:0 -.42em 0 0;font:200 clamp(28px,4.6vw,66px)/1 ui-sans-serif,-apple-sy
 #go{margin-top:22px;letter-spacing:.32em;text-transform:uppercase;font-size:12px;color:#fff;animation:p 2.4s ease-in-out infinite}
 @keyframes p{50%{opacity:.3}}
 /* loading dots light up in turn; opacity only, so they keep moving while the city build blocks the page */
+/* start menu, settings and pause buttons */
+.mn{display:none;pointer-events:auto;flex-direction:column;gap:8px;width:230px;margin:22px auto 0}.mn.on{display:flex}
+.mn button,#pz button,#ct button,#st button{font:600 12px/1.2 ui-sans-serif,-apple-system,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:13px 20px;min-height:44px;color:#fff;background:rgba(8,12,28,.6);border:1px solid rgba(255,179,92,.45);border-radius:8px;cursor:pointer;transition:background .15s,color .15s}
+.mn button:hover,#pz button:hover,#ct button:hover,#st button:hover,.mn button:focus-visible,#pz button:focus-visible,#st button:focus-visible{background:#ffb35c;color:#1a0f00;outline:none}
+#ui.fly .mn{pointer-events:none;visibility:hidden}#ui:not(.fly)~#touch{visibility:hidden}#ui:not(.fly)~#touch *{pointer-events:none}
+#st,#ct{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,8,16,.6);color:#fff}#st.on,#ct.on{display:flex}
+#ct>div{width:auto!important;max-width:calc(100vw - 24px)}#st>div,#ct>div{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 20px);overflow:auto;touch-action:pan-y;box-sizing:border-box;padding:16px 20px;border-radius:14px;background:rgba(8,12,28,.92);border:1px solid rgba(255,179,92,.3)}
+#st h3{margin:12px 0 6px;font-size:11px;letter-spacing:.24em;color:#ffb35c}#st h3:first-child{margin-top:0}
+#st .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#st .g button{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;letter-spacing:.04em;text-transform:none}#st .g b{color:#ffb35c;text-transform:uppercase;font-size:11px}#st .g button:hover b,#st .g button:focus-visible b{color:inherit}
+#stX,#ct button{display:block;margin:14px auto 0}
 #go i{display:inline-block;font-style:normal;opacity:.15;animation:dot 1.4s linear infinite}#go i:nth-child(2){animation-delay:.2s}#go i:nth-child(3){animation-delay:.4s}
 @keyframes dot{0%,60%,100%{opacity:.15}30%{opacity:1}}
 #dr{display:block;width:clamp(96px,11vw,150px);margin:0 auto 14px;overflow:visible;filter:drop-shadow(0 0 16px rgba(255,160,70,.85)) drop-shadow(0 0 46px rgba(255,120,40,.45));animation:hov 3.4s ease-in-out infinite}
 #dr .rt{transform-box:fill-box;transform-origin:center;animation:spin .22s linear infinite}
 #dr .gl{animation:p 1.6s ease-in-out infinite}
 #dr .led{animation:p .9s steps(1) infinite}
-/* short landscape phones: a smaller logo keeps the title clear of the thumbsticks */
-@media (max-height:450px){#dr{width:56px;margin-bottom:6px}}
+/* short screens: a smaller logo, then none, so the five stacked menu buttons stay clear of the credits */
+@media (max-height:620px){#dr{width:56px;margin-bottom:6px}}
+@media (max-height:500px){#ui:has(.mn.on){padding-top:8px}#ui:has(.mn.on) #dr{display:none}#sub{margin-top:10px}.mn{margin-top:10px;gap:6px}.mn button{min-height:40px;padding:8px 20px}}
+@media (max-height:350px){.mn{gap:5px}.mn button{min-height:36px}}
 @keyframes hov{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-#keys{position:fixed;left:14px;top:50%;transform:translateY(-50%);padding:6px 8px;border-radius:8px;background:rgba(4,8,20,.3);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);text-align:left;font-size:10px;color:#e8eefc;line-height:1}
-#keys .r{margin:3px 0;white-space:nowrap}
-#keys b{display:inline-block;min-width:13px;padding:2px 4px;margin-right:2px;border:1px solid rgba(255,255,255,.3);border-bottom-width:2px;border-radius:4px;background:rgba(255,255,255,.05);font-weight:600;text-align:center;transition:background .08s,color .08s,opacity .2s}
-#keys:not(.all) .m{display:none}
-#keys h4{margin:7px 0 3px;font:700 9px/1 ui-sans-serif,Arial,sans-serif;letter-spacing:.2em;color:#ffb35c;opacity:.8}#keys h4:first-child{margin-top:2px}
-/* while flying the panel fades after 10 s */
-#keys{transition:opacity .4s}#ui.fly #keys{opacity:.3;transition:opacity 1.5s 10s}
-#keys b.on{background:#ffb35c;border-color:#ffb35c;color:#1a0f00}
-#keys b.off{opacity:.35;text-decoration:line-through}
-#keys span{opacity:.7;margin:0 7px 0 2px}
-@media (max-width:640px){#keys{display:none}}
+.kl .r{margin:3px 0;white-space:nowrap}
+.kl b{display:inline-block;min-width:13px;padding:2px 4px;margin-right:2px;border:1px solid rgba(255,255,255,.3);border-bottom-width:2px;border-radius:4px;background:rgba(255,255,255,.05);font-weight:600;text-align:center}
+/* the Controls box: keys, or the touch controls on a touch screen */
+@media (min-width:640px){#ct .kl{columns:2;column-gap:34px}}#ct .kl>div{break-inside:avoid;padding-bottom:12px}#ct .kl{font-size:14px;color:#e8eefc;text-align:left;line-height:1}#ct .kl .r{margin:6px 0}#ct .kl h4{font-size:12px;margin:0 0 7px}
+.tcl{max-width:420px;display:none;grid-template-columns:auto auto;gap:4px 14px;font-size:12px;text-align:left;line-height:1.4}#ct .tcl b{font-size:12px;font-weight:700;letter-spacing:.04em;text-shadow:none;color:#ffb35c}body.touch .tcl{display:grid}body.touch #ctK{display:none}
+body.pz :is(#tt,#tb){visibility:hidden}
+.kl h4{margin:7px 0 3px;font:700 9px/1 ui-sans-serif,Arial,sans-serif;letter-spacing:.2em;color:#ffb35c;opacity:.8}
+.kl span{opacity:.7;margin:0 7px 0 2px}
 /* touch controls: two thumbsticks and a column of buttons, shown once the screen is touched */
 #touch{position:fixed;inset:var(--t) var(--r) var(--b) var(--l);pointer-events:none;display:none;user-select:none;-webkit-user-select:none}
-body.touch #touch{display:block}body.touch #keys{display:none}
+body.touch #touch{display:block}
 .stick{position:absolute;bottom:26px;width:136px;height:136px;border-radius:50%;background:rgba(10,16,30,.35);border:2px solid rgba(255,255,255,.28);pointer-events:auto;touch-action:none}
 #stL{left:22px}#stR{right:22px}
 .stick .kn{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:rgba(255,179,92,.6);box-shadow:0 0 12px rgba(255,179,92,.5)}
@@ -96,41 +106,59 @@ body.touch #pz button{padding:15px 36px}
 #pz.on{display:flex}
 #pz b{font-weight:200;font-size:44px;letter-spacing:.32em;text-shadow:0 0 24px rgba(255,170,90,.7)}
 #pz i{font-style:normal;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:#ffcf9f}
-#pz button{font:600 12px ui-monospace,monospace;letter-spacing:.2em;padding:9px 22px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);border-radius:4px;cursor:pointer}
+#pz div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 #cred{letter-spacing:.04em}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas><div id="bg"></div>
 <div id="ui"><div id="tt"><svg id="dr" viewBox="0 0 140 140" aria-hidden="true"><defs><radialGradient id="pg"><stop offset="0" stop-color="#ffd9a8" stop-opacity=".6"/><stop offset=".65" stop-color="#ffb35c" stop-opacity=".2"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient><linearGradient id="bdy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9cc"/><stop offset="1" stop-color="#ff9a3c"/></linearGradient></defs><path d="M36 36L104 104M104 36L36 104" stroke="#ffe3bf" stroke-width="7" stroke-linecap="round"/><circle class="gl" cx="30" cy="30" r="27" fill="url(#pg)" style="animation-delay:0s"/><g class="rt"><circle cx="30" cy="30" r="21" fill="none" stroke="#ffe3bf" stroke-width="2" stroke-dasharray="16 9" opacity=".8"/><path d="M9 30H51" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="30" cy="30" r="4" fill="#ffe3bf"/><circle class="gl" cx="110" cy="30" r="27" fill="url(#pg)" style="animation-delay:0.4s"/><g class="rt"><circle cx="110" cy="30" r="21" fill="none" stroke="#ffe3bf" stroke-width="2" stroke-dasharray="16 9" opacity=".8"/><path d="M89 30H131" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="110" cy="30" r="4" fill="#ffe3bf"/><circle class="gl" cx="30" cy="110" r="27" fill="url(#pg)" style="animation-delay:0.8s"/><g class="rt"><circle cx="30" cy="110" r="21" fill="none" stroke="#ffe3bf" stroke-width="2" stroke-dasharray="16 9" opacity=".8"/><path d="M9 110H51" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="30" cy="110" r="4" fill="#ffe3bf"/><circle class="gl" cx="110" cy="110" r="27" fill="url(#pg)" style="animation-delay:1.2s"/><g class="rt"><circle cx="110" cy="110" r="21" fill="none" stroke="#ffe3bf" stroke-width="2" stroke-dasharray="16 9" opacity=".8"/><path d="M89 110H131" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="110" cy="110" r="4" fill="#ffe3bf"/><rect x="48" y="46" width="44" height="48" rx="14" fill="url(#bdy)"/><circle cx="70" cy="80" r="8" fill="#0b1226" stroke="#ffe3bf" stroke-width="2"/><circle cx="67.5" cy="77.5" r="2.2" fill="#fff"/><circle class="led" cx="47" cy="47" r="3.5" fill="#3dff8a"/><circle class="led" cx="93" cy="47" r="3.5" fill="#3dff8a"/><circle class="led" cx="47" cy="93" r="3.5" fill="#ff3b30" style="animation-delay:.45s"/><circle class="led" cx="93" cy="93" r="3.5" fill="#ff3b30" style="animation-delay:.45s"/></svg>
-<h1>COLOMBO</h1><div id="sub">a night drone flight over the real city</div><div id="go">building the city<i>.</i><i>.</i><i>.</i></div></div>
-<div id="keys" class="all">
-<h4>FLY</h4>
-<div class="r"><b>Click</b><span>fly</span><b data-k="Escape">Esc</b><span>pause</span></div>
-<div class="r"><b data-k="KeyW">W</b><b data-k="KeyA">A</b><b data-k="KeyS">S</b><b data-k="KeyD">D</b><span>move · hold W faster</span></div>
-<div class="r"><b>Mouse</b><span>look</span></div>
-<div class="r"><b data-k="Space">Space</b><span>up</span><b data-k="ShiftLeft">Shift</b><span>down</span></div>
-<div class="r"><b data-k="Digit3">3</b><span>third-person view</span></div>
-<div class="r m"><b data-k="ArrowLeft">←</b><b data-k="ArrowRight">→</b><span>turn</span><b data-k="ArrowUp">↑</b><b data-k="ArrowDown">↓</b><span>tilt</span></div>
-<h4>PLAY</h4>
-<div class="r"><b data-k="KeyX">X</b><span>delivery · earn Rs, unlock areas</span></div>
-<div class="r"><b data-k="KeyG">G</b><span>time trial</span><b data-k="KeyJ">J</b><span>demo flight</span></div>
-<div class="r m"><b data-k="KeyC">C</b><span>cinematic flyover</span></div>
-<h4 class="m">TRICKS</h4>
-<div class="r m"><b data-k="KeyR">R</b><b data-k="KeyF">F</b><span>flip</span><b data-k="KeyI">I</b><span>upside down</span></div>
-<div class="r m"><b data-k="KeyQ">Q</b><b data-k="KeyE">E</b><span>sideways left / right</span></div>
-<h4 class="m">SETTINGS</h4>
-<div class="r m"><b data-k="KeyT">T</b><span id="sT">night</span><b data-k="KeyY">Y</b><span id="sY">calm</span><b data-k="KeyP">P</b><span id="sP">high</span></div>
-<div class="r m"><b data-k="KeyM">M</b><span>sound</span><b data-k="KeyN">N</b><span>drone</span><b data-k="KeyB">B</b><span>music</span></div>
-<div class="r m"><b data-k="KeyV">V</b><span id="sV">battery on</span><b data-k="KeyH">H</b><span>hide</span></div>
-<div class="r m"><b data-k="KeyL">L</b><span>film look</span><b data-k="KeyU">U</b><span>show FPS</span></div>
-<div class="r"><b data-k="Slash">?</b><span>short / full list</span></div>
-</div></div>
+<h1>COLOMBO</h1><div id="sub">a drone flight over the real city</div><div id="go">building the city<i>.</i><i>.</i><i>.</i></div>
+<div id="mn" class="mn"><button data-g="free">Free roam</button><button data-g="trial">Time trial</button><button data-g="job">Delivery</button><button data-g="ctl">Controls</button><button data-g="set">Settings</button></div></div>
+</div>
 <div id="osd"><canvas id="mm"></canvas><div class="tl rec">REC</div><div class="bt" id="oBat"></div><div class="fp" id="oF"></div><div class="tr" id="oM">NORMAL</div><div class="tc" id="oR"></div><div class="x"></div><div class="bl" id="oA"></div><div class="br" id="oB"></div></div>
 <div id="touch"><div class="stick" id="stL"><span>move</span><div class="kn"></div></div><div class="stick" id="stR"><span>turn · up / down</span><div class="kn"></div></div>
 <div id="tb"><button class=m data-c="KeyT">TIME</button><button class=m data-c="KeyY">WEATHER</button><button class=m data-c="KeyP">QUALITY</button><button class=m data-c="KeyU">FPS</button><button class=m data-c="KeyM">SOUND</button><button class=m data-c="KeyB">MUSIC</button><button class=m data-c="KeyI">INVERT</button><button class=m data-c="KeyQ">SIDE</button><button class=m data-c="KeyJ">DEMO</button><button class=m data-c="KeyC">CINEMA</button><button class=m data-c="KeyV">BATTERY</button><button class=m data-c="full">FULL SCREEN</button><button data-c="KeyX">DELIVER</button><button data-c="KeyG">TRIAL</button><button data-c="Digit3">VIEW</button><button data-c="KeyR">FLIP</button><button data-c="Escape">PAUSE</button><button data-c="more">MORE</button></div></div>
 <div id="card"><b></b><i></i></div>
-<div id="pz"><b>PAUSED</b><i>click to resume</i><button id="pzM">MENU</button></div>
+<div id="pz"><b>PAUSED</b><i>click to resume</i><div><button>Resume</button><button id="pzC">Controls</button><button id="pzS">Settings</button><button id="pzM">Menu</button></div></div>
+<div id="ct" role="dialog" aria-label="Controls"><div><div id="ctK" class="kl">
+<div><h4>FLY</h4>
+<div class="r"><b>W</b><b>A</b><b>S</b><b>D</b><span>move · hold W faster</span></div>
+<div class="r"><b>Mouse</b><span>look</span></div>
+<div class="r"><b>Space</b><span>up</span><b>Shift</b><span>down</span></div>
+<div class="r"><b>←</b><b>→</b><span>turn</span><b>↑</b><b>↓</b><span>tilt</span></div>
+<div class="r"><b>Esc</b><span>pause</span></div>
+</div>
+<div><h4>PLAY</h4>
+<div class="r"><b>X</b><span>delivery · earn Rs, unlock areas</span></div>
+<div class="r"><b>G</b><span>time trial</span></div>
+<div class="r"><b>J</b><span>demo flight</span></div>
+<div class="r"><b>C</b><span>cinematic flyover</span></div>
+</div>
+<div><h4>TRICKS</h4>
+<div class="r"><b>R</b><span>roll flip</span><b>F</b><span>back flip</span></div>
+<div class="r"><b>Q</b><span>left side</span><b>E</b><span>right side</span></div>
+<div class="r"><b>I</b><span>upside down</span></div>
+</div>
+<div><h4>VIEW</h4>
+<div class="r"><b>3</b><span>first / third person</span></div>
+<div class="r"><b>H</b><span>hide / show the drone arms</span></div>
+<div class="r"><b>T</b><span>time of day</span><b>Y</b><span>weather</span></div>
+</div>
+<div><h4>GRAPHICS</h4>
+<div class="r"><b>P</b><span>quality</span></div>
+<div class="r"><b>L</b><span>film look</span><b>U</b><span>show FPS</span></div>
+</div>
+<div><h4>SOUND AND BATTERY</h4>
+<div class="r"><b>M</b><span>all sound</span><b>N</b><span>drone</span><b>B</b><span>music</span></div>
+<div class="r"><b>V</b><span>battery on / off</span></div>
+</div>
+</div>
+<section class="tcl"><b>Left stick</b><span>move</span><b>Right stick</b><span>turn, up / down</span><b>Swipe</b><span>look around</span><b>DELIVER · TRIAL</b><span>start a delivery or time trial</span><b>VIEW · FLIP</b><span>third person, trick</span><b>PAUSE</b><span>stop, settings, menu</span><b>MORE</b><span>time, weather, quality, FPS, sound, music, battery, demo, cinema, upside down, side, full screen</span></section><button>Back</button></div></div>
+<div id="st" role="dialog" aria-label="Settings"><div><h3>GRAPHICS</h3><div class="g"><button data-o="KeyP">Quality<b></b></button><button data-o="KeyL">Film look<b></b></button><button data-o="KeyU">Show FPS<b></b></button></div>
+<h3>CITY</h3><div class="g"><button data-o="KeyT">Time<b></b></button><button data-o="KeyY">Weather<b></b></button></div>
+<h3>SOUND</h3><div class="g"><button data-o="KeyM">All sound<b></b></button><button data-o="KeyN">Drone<b></b></button><button data-o="KeyB">Music<b></b></button></div>
+<h3>FLIGHT</h3><div class="g"><button data-o="KeyV">Battery<b></b></button><button data-o="Digit3">View<b></b></button></div><button id="stX">Back</button></div></div>
 <div id="foot"><div id="cred">created by ashenbgy</div><div id="osm">map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>) · building heights: <a href="https://human-settlement.emergency.copernicus.eu/" target="_blank" rel="noopener">GHSL, European Commission JRC</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</div></div>
 <script>
 'use strict';
@@ -509,39 +537,65 @@ void main(){float r=aC.w,jet=aJ.y,vy=mix(9.,5.,jet)*mix(.7,1.2,fract(aJ.w*7.)),T
  vec4 cp=uVP*vec4(p,1.);gl_Position=cp;float sz=.85*uPx/max(cp.w,.1),br=min(1.,sz*sz/3.)*exp(-cp.w*.0003)*(1.-t/T*.6)*1.4;
  gl_PointSize=clamp(sz*2.,1.5,uMax);vC=mix(vec3(.75,.85,1.),hue(fract(uT*.04+aJ.x*.08+aC.x*.01)),uEm*.8)*br*mix(.5,1.,uEm);}`;
 /* the drone's own front arms, motors, prop blur and LEDs, seen from the camera under its nose; drawn last, in front of everything */
-const BODY_V=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec3 aK;uniform mat4 uB;uniform mat3 uNm;out vec3 vN,vK;void main(){vN=uNm*aN;vK=aK;gl_Position=uB*vec4(aP,1.);}`;
-const BODY_F=`in vec3 vN,vK;out vec4 o;uniform float uSpin,uThr,uLt,uT,uDay;uniform vec3 uLed,uLD,uLC,uAG,uAS,uVw;
+const BODY_V=`precision highp sampler2D;`+COMMON+`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec3 aK;uniform mat4 uB;uniform mat3 uNm;out vec3 vN,vK;flat out vec4 vLp;flat out vec3 vLd,vGw;
+/* the light where the drone is, the same for all of it: vLp = the nearest lamp's light and (w) how much sun or moon gets past the roofs, vLd = the way to that lamp, vGw = glow off the road */
+void main(){vN=uNm*aN;vK=aK;gl_Position=uB*vec4(aP,1.);vec3 p=uDL.xyz;vec2 u=muv(p);const float e=6./${2*EXT}.;
+ vec2 g=vec2(textureLod(uLP,u+vec2(e,0.),0.).r-textureLod(uLP,u-vec2(e,0.),0.).r,textureLod(uLP,u+vec2(0.,e),0.).r-textureLod(uLP,u-vec2(0.,e),0.).r);
+ vLd=normalize(vec3(g.x*3.,clamp(9.-p.y,-6.,6.)*.2+.05,g.y*3.));vec3 l=vec3(1.,.62,.3)*textureLod(uLP,u,0.).r*(1.-uDay)*exp(-max(p.y-9.,0.)*.16);vGw=textureLod(uLM,u,0.).rgb*(1.-uDay)*exp(-p.y*.05);
+ float s=1.,t=1.5;if(uHQ>.5)for(int i=0;i<14;i++){vec3 q=p+normalize(vec3(MOON.x,max(MOON.y,.16),MOON.z))*t;s=min(s,1.-clamp((hgt(q,0.)-q.y)/(1.+t*.05),0.,1.));t*=1.4;}vLp=vec4(l,s);}`;
+const BODY_F=`in vec3 vN,vK;flat in vec4 vLp;flat in vec3 vLd,vGw;out vec4 o;uniform float uSpin,uThr,uLt,uT,uDay;uniform vec3 uLed,uLD,uLC,uAG,uAS,uVw;
 void main(){float k=vK.x;vec2 q=vK.yz;
+ if(k>9.5){o=vec4(vec3(1.,.95,.86)*mix(4.,1.2,uDay),1.);return;}
  if(k>7.5&&k<8.5){o=vec4(vec3(5.)*step(.93,fract(uT*.9))+.03,1.);return;}
+ vec3 sky=(uAS+vec3(.03,.035,.05)*(1.-uDay))*mix(.55,1.,vLp.w),gnd=uAG*mix(.55,1.,vLp.w)+vec3(.03,.02,.012)*(1.-uDay)+vGw*.12,sun=uLC*vLp.w;
  if(k>3.5||k<.5){vec3 n=normalize(vN),V=-normalize(uVw),L=normalize(uLD),H=normalize(L+V),b;
-  if(k>8.5){b=vec3(.5,.34,.18);}else if(k>6.5){b=vec3(1.,.32,.04);}else if(k>5.5){b=vec3(.01,.012,.025);}else if(k>4.5){b=vec3(.3,.31,.33);}else if(k>3.5){b=vec3(.6,.61,.63);}else{b=vec3(.045,.045,.05);}
-  vec3 sky=uAS+vec3(.03,.035,.05)*(1.-uDay),gnd=uAG+vec3(.03,.02,.012)*(1.-uDay),amb=mix(gnd,sky,.5+.5*n.y)*uLt;
+  if(k>8.5){b=vec3(.5,.34,.18);}else if(k>6.5){b=vec3(.9,.27,.035);}else if(k>5.5){b=vec3(.01,.012,.025);}else if(k>4.5){b=vec3(.3,.31,.33);}else if(k>3.5){b=vec3(.42,.43,.45);}else{b=vec3(.028,.029,.033);}
+  vec3 amb=mix(gnd,sky,.5+.5*n.y)*uLt;
   /* roughness and metalness per part: satin shell, bare motor metal, glass lens, carbon arms */
-  float ro=k>5.5&&k<6.5?.12:k>4.5&&k<5.5?.32:k>8.5?.9:k>3.5&&k<4.5?.38:.5,me=k>4.5&&k<5.5?1.:0.,a2=ro*ro*ro*ro;
+  float ro=k>5.5&&k<6.5?.12:k>4.5&&k<5.5?.32:k>8.5?.9:k>3.5&&k<4.5?.4:.42,me=k>4.5&&k<5.5?1.:0.,a2=ro*ro*ro*ro;
   float nl=max(dot(n,L),0.),nv=abs(dot(n,V))+.001,nh=max(dot(n,H),0.),q0=nh*nh*(a2-1.)+1.;
   vec3 f0=mix(vec3(.045),b*1.6,me),F=f0+(1.-f0)*pow(1.-nv,5.);float D=a2/(3.1416*q0*q0),G=1./(4.*mix(nl*nv,1.,ro*.5)+.05);
   vec3 r=reflect(-V,n),env=mix(gnd,sky*1.6,smoothstep(-.3*ro-.05,.3*ro+.05,r.y))*uLt+vec3(.04,.024,.012)*exp(-abs(r.y)*6.)*(1.-uDay)*uLt;
-  o=vec4(b*(1.-me)*(amb+uLC*nl)+uLC*min(F*D*G*nl,vec3(6.))+env*F*(1.-ro*.6)*2.,1.);return;}
+  /* the street lamp it is passing */
+  vec3 lp=vLp.rgb*(b*(1.-me)*(max(dot(n,vLd),0.)*1.5+.2)+(f0+.02)*pow(max(dot(n,normalize(vLd+V)),0.),mix(90.,12.,ro))*6.);
+  o=vec4(b*(1.-me)*(amb+sun*nl)+sun*min(F*D*G*nl,vec3(6.))+env*F*(1.-ro*.6)*2.+lp,1.);return;}
  if(k>2.5){o=vec4(vec3(1.,.1,.06)*4.,1.);return;}if(k>1.5){o=vec4(uLed*4.,1.);return;}
- if(k>.5){float r=length(q);if(r>1.)discard;float a=atan(q.y,q.x),bl=pow(.5+.5*cos(2.*(a-uSpin)),mix(6.,1.5,uThr));
-  float al=(.06+.22*bl)*smoothstep(1.,.9,r)*smoothstep(.1,.22,r)+.5*step(r,.12);o=vec4(vec3(.12,.13,.14)*uLt*(.6+.6*bl)*al,al);}}`;
+ /* a spinning propeller: a thin veil, two soft blade streaks and a faint ring where the coloured tips pass */
+ if(k>.5){float r=length(q);if(r>1.)discard;float a=atan(q.y,q.x),bl=pow(.5+.5*cos(2.*(a-uSpin-r*.5)),mix(8.,2.,uThr)),tip=smoothstep(.86,.93,r)*smoothstep(1.,.97,r);
+  vec3 c=mix(vec3(.09),vec3(.5,.2,.06),tip*.5)*(sky*uLt+sun*.8+vLp.rgb*1.2)+sun*.12*pow(bl,4.);
+  o=vec4(c,(.09+.22*bl)*smoothstep(1.,.96,r)*smoothstep(.08,.2,r)+tip*.02);}}`;
+/* the drone's shadow: its outline laid on the roof, deck or ground below, softer and fainter with height. uPs = centre and half size, uYw = heading, blur, strength */
+const SHD_V=`uniform mat4 uVP;uniform vec4 uPs,uYw;out vec3 vP;out vec2 vL;void main(){vL=(vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.)*uPs.w;vP=uPs.xyz+vec3(uYw.x*vL.x-uYw.y*vL.y,0.,uYw.y*vL.x+uYw.x*vL.y);gl_Position=uVP*vec4(vP,1.);}`;
+const SHD_F=COMMON+`in vec3 vP;in vec2 vL;out vec4 o;uniform vec4 uYw;void main(){if(vP.y<.5&&texture(uM,muv(vP)).r<.5)discard;
+ vec2 q=abs(vL);float b=uYw.z,r=length(q),bd=max(q.x-.065,q.y-.14),ar=max(abs(q.x-q.y)*.707-.014,r-.43),pr=length(q-.3)-.12;
+ float s=max(max(smoothstep(b,-b,bd),smoothstep(b,-b,ar)*.9),smoothstep(b,-b,pr)*.4);s=mix(s,exp(-r*r/(.06+b*b))*.7,smoothstep(.1,.35,b));o=vec4(0.,0.,0.,s*uYw.w*smoothstep(uPs1,uPs1*.7,r));}`.replaceAll('uPs1','(.5+2.*b)');
 /* drone parts in its own frame (x right, y up, -z forward); arms = [[from, motor, LED kind 2 green / 3 red]]; the full drone adds the body and the camera pod */
 function droneModel(arms,full){const v=[],pt=(p,n,k,u,w)=>v.push(p[0],p[1],p[2],n[0],n[1],n[2],k,u,w),
   quad=(a,b,c,d,k=0,uv=[[0,0],[0,0],[0,0],[0,0]])=>{const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],n=nrm(cross(e,f));[[a,0],[b,1],[c,2],[a,0],[c,2],[d,3]].forEach(([p,i])=>pt(p,n,k,uv[i][0],uv[i][1]))},
   box=(c,h,k=0,tx=1,tz=1)=>{const P=(x,y,z)=>[c[0]+x*h[0]*(y>0?tx:1),c[1]+y*h[1],c[2]+z*h[2]*(y>0?tz:1)];for(const[a,b,cc,d]of[[[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]],[[-1,-1,1],[1,-1,1],[1,-1,-1],[-1,-1,-1]],[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1]],[[1,-1,1],[-1,-1,1],[-1,1,1],[1,1,1]],[[1,-1,-1],[1,-1,1],[1,1,1],[1,1,-1]],[[-1,-1,1],[-1,-1,-1],[-1,1,-1],[-1,1,1]]])quad(P(...a),P(...b),P(...cc),P(...d),k)};
- for(const[A,B,led]of arms){const d=nrm([B[0]-A[0],0,B[2]-A[2]]),w=.012,h=.01,sv=[-d[2]*w,0,d[0]*w],y=B[1];
-  const C=(p,a,b)=>[p[0]+sv[0]*a,p[1]+h*b,p[2]+sv[2]*a],P4=[[1,1],[-1,1],[-1,-1],[1,-1]];
-  for(let i=0;i<4;i++){const[a1,b1]=P4[i],[a2,b2]=P4[(i+1)%4];quad(C(A,a1,b1),C(A,a2,b2),C(B,a2,b2),C(B,a1,b1))}
-  const R=.022;for(let i=0;i<10;i++){const a1=i/10*6.2832,a2=(i+1)/10*6.2832,p=(a,yy)=>[B[0]+Math.cos(a)*R,yy,B[2]+Math.sin(a)*R];quad(p(a1,y-.015),p(a2,y-.015),p(a2,y+.017),p(a1,y+.017),5);quad(p(a2,y+.017),p(a1,y+.017),[B[0],y+.017,B[2]],[B[0],y+.017,B[2]],5)}
-  const r=.13,yp=y+.023;quad([B[0]-r,yp,B[2]-r],[B[0]+r,yp,B[2]-r],[B[0]+r,yp,B[2]+r],[B[0]-r,yp,B[2]+r],1,[[-1,-1],[1,-1],[1,1],[-1,1]]);
-  const e=.012,yl=y-.017;quad([B[0]-e,yl,B[2]-e],[B[0]-e,yl,B[2]+e],[B[0]+e,yl,B[2]+e],[B[0]+e,yl,B[2]-e],led);
-  if(full){const L=[mix(A[0],B[0],.75),mix(A[1],B[1],.75)+h+.002,mix(A[2],B[2],.75)];quad([L[0]-e,L[1],L[2]-e],[L[0]+e,L[1],L[2]-e],[L[0]+e,L[1],L[2]+e],[L[0]-e,L[1],L[2]+e],led)}}
+ /* a round bar from A to B, ra thick at A and rb at B, with closed ends */
+ const tube=(A,B,ra,rb,k,N=12)=>{const d=nrm([B[0]-A[0],B[1]-A[1],B[2]-A[2]]),s=nrm(cross(d,Math.abs(d[1])>.9?[1,0,0]:[0,1,0])),t=cross(s,d),D=i=>{const a=i/N*6.28318,c=Math.cos(a),q=Math.sin(a);return[0,1,2].map(j=>s[j]*c+t[j]*q)},at=(C,r,n)=>C.map((v,j)=>v+n[j]*r),nd=d.map(v=>-v);
+  for(let i=0;i<N;i++){const m=D(i),n=D(i+1),a=at(A,ra,m),b=at(A,ra,n),c=at(B,rb,n),e=at(B,rb,m);for(const[p,q]of[[a,m],[b,n],[c,n],[a,m],[c,n],[e,m]])pt(p,q,k,0,0);for(const[C,x,y,w]of[[A,a,b,nd],[B,c,e,d]])for(const p of[C,x,y])pt(p,w,k,0,0)}},
+  hull=(S,k,e,N)=>{const m=loft(S,k,e,N);for(let i=0;i<m.length;i+=7)pt([m[i],m[i+1],m[i+2]],[m[i+3],m[i+4],m[i+5]],m[i+6],0,0)};
+ for(const[A,B,led]of arms){const y=B[1],L=(t,o=0)=>[mix(A[0],B[0],t),mix(A[1],B[1],t)+o,mix(A[2],B[2],t)],V=(a,b,r,q,k)=>tube([B[0],y+a,B[2]],[B[0],y+b,B[2]],r,q,k,18);
+  tube(A,B,.014,.0095,0);tube(L(.8),L(.85),.0118,.0114,7);
+  V(-.02,.006,.017,.021,0);V(.006,.024,.0225,.0225,5);V(.024,.029,.0225,.014,5);V(.029,.036,.006,.005,0);V(-.027,-.02,.009,.013,led);
+  if(full)tube(L(.62,.009),L(.7,.009),.0065,.0065,led)}
  if(full==2){box([0,0,0],[.12,.09,.12],9);box([0,0,0],[.122,.091,.025],7);box([0,.39,0],[.004,.3,.004])}/* parcel: box, tape, then the 0.6 m rope */
- else if(full){box([0,-.02,0],[.06,.01,.115],0,1.25,1.1);box([0,.002,0],[.075,.012,.127],4,1.05,1.05);box([0,.022,0],[.079,.01,.133],4,.72,.84);
-  for(const x of[-1,1]){box([x*.0785,.004,.03],[.001,.004,.05]);box([x*.03,.0325,-.085],[.012,.001,.016],0)}/* vents */
-  box([0,.045,.02],[.05,.016,.085],0,.86,.92);box([0,.062,.02],[.052,.002,.02],7);box([0,.066,.075],[.007,.004,.007],8);
-  box([0,-.012,-.135],[.06,.018,.01],7);box([0,-.05,-.11],[.03,.025,.03]);quad([.018,-.066,-.141],[-.018,-.066,-.141],[-.018,-.034,-.141],[.018,-.034,-.141],6);
-  for(const x of[-1,1]){box([x*.05,-.06,-.07],[.005,.03,.005]);box([x*.05,-.06,.07],[.005,.03,.005]);box([x*.05,-.092,0],[.007,.004,.11])}}
+ else if(full){
+  /* a dark belly under a light shell, the battery let into its back */
+  hull([[-.15,-.012,.008,.03],[-.14,-.024,.012,.05],[-.09,-.03,.014,.064],[.08,-.03,.014,.062],[.13,-.022,.012,.048],[.143,-.01,.008,.03]],0,.6,20);
+  hull([[-.157,.006,.016,.03],[-.146,.002,.03,.05],[-.1,0,.046,.069],[-.02,0,.056,.073],[.07,0,.05,.067],[.128,.002,.034,.05],[.148,.006,.018,.03]],4,.62,24);
+  hull([[-.035,.04,.054,.03],[-.028,.04,.063,.037],[.085,.036,.057,.035],[.1,.03,.046,.028]],0,.5,16);
+  box([0,.0585,-.012],[.0365,.0035,.006],7);for(let i=0;i<4;i++)box([(i-1.5)*.012,.052,.097],[.0035,.003,.004],2);box([0,.063,.035],[.006,.003,.006],8);
+  for(const x of[-1,1]){tube([x*.024,.017,-.15],[x*.024,.017,-.16],.009,.008,6);tube([x*.045,-.006,-.132],[x*.045,-.006,-.15],.007,.006,10);
+   for(const z of[-1,1])tube([x*.045,-.018,z*.07],[x*.085,-.084,z*.085],.006,.0045,0,8);
+   tube([x*.085,-.086,-.12],[x*.085,-.086,.12],.0055,.0055,0,8);tube([x*.085,-.086,-.12],[x*.085,-.076,-.14],.0055,.004,0,8)}
+  /* the camera on its gimbal */
+  tube([0,-.02,-.115],[0,-.04,-.115],.012,.009,5);tube([-.034,-.055,-.12],[.034,-.055,-.12],.009,.009,5);hull([[-.15,-.074,-.036,.02],[-.146,-.078,-.032,.025],[-.1,-.078,-.032,.025],[-.095,-.074,-.036,.02]],0,.45,16);
+  tube([0,-.055,-.148],[0,-.055,-.158],.0175,.0165,5,18);tube([0,-.055,-.158],[0,-.055,-.1585],.0135,.0135,6,18)}
+ /* propellers last: they are see-through, so everything under them must already be there */
+ for(const[,B]of arms){const r=.13,yp=B[1]+.032;quad([B[0]-r,yp,B[2]-r],[B[0]+r,yp,B[2]-r],[B[0]+r,yp,B[2]+r],[B[0]-r,yp,B[2]+r],1,[[-1,-1],[1,-1],[1,1],[-1,1]])}
  return new Float32Array(v)}
 /* rings: a torus in its local XY plane, placed by uMod; uCol = colour and glow */
 const RING_V=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;uniform mat4 uVP,uMod;out vec3 vP,vN;void main(){vec4 w=uMod*vec4(aP,1.);vP=w.xyz;vN=mat3(uMod)*aN;gl_Position=uVP*w;}`;
@@ -550,7 +604,7 @@ const RING_F=COMMON+`in vec3 vP,vN;out vec4 o;uniform vec4 uCol;void main(){vec3
 const PROP_V=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in float aK;layout(location=3)in vec4 aA;layout(location=4)in vec4 aB;uniform mat4 uVP;out vec3 vP,vN,vL;flat out vec2 vK;
 void main(){float c=cos(aB.x),s=sin(aB.x);vec3 p=aP*aB.yzw;vL=aP;vP=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z)+aA.xyz;vN=vec3(c*aN.x+s*aN.z,aN.y,-s*aN.x+c*aN.z);vK=vec2(aK,aA.w);gl_Position=uVP*vec4(vP,1.);}`;
 const PROP_F=COMMON+`in vec3 vP,vN,vL;flat in vec2 vK;out vec4 o;
-void main(){vec3 V=uCam-vP;float d=length(V),k=vK.x,h=vK.y,sp=.04;V/=d;vec3 n=normalize(vN),a=vec3(.02),e=vec3(0.);
+void main(){vec3 V=uCam-vP;float d=length(V),k=vK.x,h=vK.y,sp=.04;bool rear=k>.5&&h>1.5;if(rear)h-=1.;V/=d;vec3 n=normalize(vN),a=vec3(.02),e=vec3(0.);
  if(k>8.5){ /* light on the road: two headlamp beams that widen and merge, and the red glow behind; vN.y runs from the vehicle outwards */
   float z=clamp(vN.y,0.,1.),x=abs(vL.x)-.6*(1.-z),f=smoothstep(0.,.08,z)*(1.-z)*(1.-z)*(1.-uDay);
   o=vec4(k>9.5?vec3(1.,.05,.02)*.13*exp(-vL.x*vL.x*1.3)*f:vec3(1.,.82,.58)*.26*exp(-x*x/(.06+z*1.1))*f*smoothstep(2.2,1.5,abs(vL.x)),1.);return;}
@@ -560,7 +614,7 @@ void main(){vec3 V=uCam-vP;float d=length(V),k=vK.x,h=vK.y,sp=.04;V/=d;vec3 n=no
  else if(k<1.5){a=h<.34?vec3(.42):h<.5?vec3(.2,.21,.22):h<.64?vec3(.03):h<.76?vec3(.26,.03,.025):h<.88?vec3(.03,.07,.2):vec3(.05,.14,.08);sp=.06;}  /* paint */
  else if(k<2.5){a=vec3(.005,.006,.008);sp=.07;}                      /* glass */
  else if(k<3.5)a=k>3.3?vec3(.075):vec3(.012);                       /* tyres, trim, rims */
- else if(k<4.5){a=vec3(.3);e=vec3(1.,.9,.7)*2.2;}                   /* headlamp */
+ else if(k<4.5){a=vec3(.3);e=rear?vec3(1.,.05,.02)*1.1:vec3(1.,.9,.7)*2.2;}                   /* headlamp */
  else if(k<5.5){a=vec3(.2,.01,.01);e=vec3(1.,.05,.02)*1.1;}         /* tail lamp */
  else if(k<6.5){a=h<.8?vec3(.3,.025,.02):vec3(.36,.36,.34);sp=.05;} /* bus paint: red or white */
  else if(k<7.5){a=vec3(.02);sp=.1;e=vec3(1.,.8,.55)*.35;}           /* bus windows, lit inside */
@@ -753,6 +807,22 @@ function gapRings(){const seen=new Set(),cell=new Set();
   const mx=(P[0]+Qp[0])/2,mz=(P[1]+Qp[1])/2,ck=Math.round(mx/30)+','+Math.round(mz/30);if(cell.has(ck))continue;
   const r=Math.min(best/2-.8,3.5);let ok=r>=1.6;near(mx,mz,c=>{if(ok&&!c.cyl&&!c.deck&&c.y0<20){const q=sdPoly(c.r,mx,mz);if(q.inside||q.d<r+.3)ok=false}});if(!ok)continue;
   cell.add(ck);const dx=(Qp[0]-P[0])/best,dz=(Qp[1]-P[1])/best;RINGC.push({x:mx,y:clamp(Math.min(A.top,B.top)*.45,r+2,25),z:mz,nx:-dz,nz:dx,r})}}
+/* join the road pieces into one network for the traffic, and mark where it has to stop: st = {a, b: stop lines going up and down the road, sg: signal, xs: level crossings} */
+const SIG=[],XING=[];
+function linkRoads(RS,RJ){const lift=(R,u)=>R.el?R.el(u):0;
+ for(const R of CARP){for(const[u,o,v]of R.J.nd.flatMap(t=>t[1].len<3?t[1].nd.filter(q=>q[1]!=R.J&&q[1].len>=3).map(q=>[t[0],q[1],q[2]]):[t])/* scraps under 3 m are stepped over */){if(!o.R||o.R.ins||Math.abs(lift(R,u)-lift(o.R,v))>1.5)continue;const w=Math.min(3,R.len/2),U=u<w?0:u>R.len-w?R.len:u;let N=R.nd.find(n=>Math.abs(n.u-U)<1.6);if(!N)R.nd.push(N={u:U,to:[]});N.to.push([o.R,v])}
+  for(const[u0,u1,sg]of R.J.cut){if(!sg||R.c>3)continue;const m=clamp((u0+u1)/2,0,R.len),[x,z,dx,dz]=railAt(R,Math.min(m,R.len-.01));let S=null,b=40;for(const q of SIG){const d=Math.hypot(q.x-x,q.z-z);if(d<b){b=d;S=q}}
+   if(S)R.st.push({a:u0-4.6>3?u0-4.6:-99,b:u1+4.6<R.len-3?u1+4.6:1e9,ph:S.ph+(Math.abs(S.ux*dx+S.uz*dz)>.7?0:.5)})}}
+ for(const L of new Set(TRAINS.map(T=>T.R)))for(let i=1;i<L.p.length;i++){const a=L.p[i-1],b=L.p[i],n=Math.ceil((L.cum[i]-L.cum[i-1])/20),C=new Set();for(let j=0;j<=n;j++)for(const s of RS.get(Math.floor(mix(a[0],b[0],j/n)/25)+','+Math.floor(mix(a[1],b[1],j/n)/25))||[])C.add(s);
+  for(const s of C){const o=RJ[Math.floor(s/4096)],k=s%4096,R=o.R;if(!R)continue;const A=o.p[k-1],B=o.p[k],ex=b[0]-a[0],ez=b[1]-a[1],fx=B[0]-A[0],fz=B[1]-A[1],q=ex*fz-ez*fx;if(Math.abs(q)<1e-6)continue;
+   const t=((A[0]-a[0])*fz-(A[1]-a[1])*fx)/q,v=((A[0]-a[0])*ez-(A[1]-a[1])*ex)/q;if(t<0||t>1||v<0||v>1)continue;const u=mix(R.cum[k-1],R.cum[k],v);if(lift(R,u)>2)continue;
+   const el=Math.hypot(ex,ez)*Math.hypot(fx,fz),g=1.5+(2.4+R.w*.4*Math.abs(ex*fx+ez*fz)/el)/Math.max(.3,Math.abs(q)/el),X={L,s:mix(L.cum[i-1],L.cum[i],t),on:0};XING.push(X);const S=R.st.find(S=>S.xs&&u>S.a-10&&u<S.b+10);if(S){S.xs.push(X);S.a=Math.min(S.a,u-g);S.b=Math.max(S.b,u+g)}else R.st.push({a:u-g,b:u+g,xs:[X]})}}
+ /* a one-way road that just ends (the edge of the map) turns into the carriageway that starts beside it; one that leads nowhere at all gets no traffic */
+ const ends=(R,u)=>(R.nd.find(n=>Math.abs(n.u-u)<1.6)||{to:[]}).to,go=([Q,v],d)=>!Q.no&&(d>0||!Q.ow)&&(d>0?Q.len-v:v)>=1,out=R=>ends(R,R.len).some(t=>go(t,1)||go(t,-1)),ow=CARP.filter(R=>R.ow&&R.c<=3&&!R.ins);
+ for(const R of ow)if(!out(R)){const e=R.p[R.p.length-1];let b=null,m=40;for(const Q of ow){const d=Math.hypot(Q.p[0][0]-e[0],Q.p[0][1]-e[1]);if(Q!=R&&d<m){m=d;b=Q}}if(b)R.nd.push({u:R.len,to:[[b,0]]})}
+ for(const R of CARP)if(R.ins||R.len<3)R.no=1;for(let n=1;n;){n=0;for(const R of CARP)if(R.ow&&!R.no&&!out(R))n=R.no=1}
+ for(const R of CARP)for(const n of R.nd)n.to=n.to.filter(t=>!t[0].no);
+ for(const c of CARS_)while(CARP[c.r].no||CARP[c.r].c>3){c.r=(c.r+1)%CARP.length;const R=CARP[c.r];c.s%=R.len;if(R.ow)c.d=1}}
 let D0,dec0,LMK_;const ANCH=[],QUAY=[];
 /* district character at a point: [Cinnamon Gardens, outskirts], each 0..1; the shaders use the same shape in dim() */
 const distr=(x,z)=>[1-sst(700,1200,Math.hypot(x-2000,z-1500)),sst(2600,4200,Math.hypot(x,(z-300)*.8))];
@@ -804,6 +874,13 @@ function buildWorld(D){
   for(const[x,z,R,f,pod]of OWN){let hit=null,bd=R;for(const b of BIN){if(b.own)continue;const c=C(b.r),d=Math.hypot(c[0]-x,c[1]-z);if(d<bd){bd=d;hit=b}}if(!hit){window.__err.push('landmark outline not found '+x+','+z);continue}hit.H0=hit.H;hit.own=f;hit.pod=pod}
   /* any other mapped or generic building standing inside a landmark's outline goes */
   const L=BIN.filter(b=>b.own&&b.own!=cin);for(const b of BIN){if(b.own)continue;const c=C(b.r);if(b.sd!==.62&&(L.some(l=>sdPoly(l.r,c[0],c[1]).inside)||(D.LM.indep&&sdPoly(dec(D.LM.indep,0),c[0],c[1]).inside)))b.gone=1}}
+ /* narrow buildings lying straight across the railway are station footbridges: up on posts, so the trains pass under */
+ {const RC=new Map();for(const a of D.RL){const p=dec(a,0);for(let i=1;i<p.length;i++){const q=p[i-1],r=p[i],l=Math.hypot(r[0]-q[0],r[1]-q[1])||1,n=Math.ceil(l/1.5);for(let j=0;j<n;j++){const x=mix(q[0],r[0],j/n),z=mix(q[1],r[1],j/n),k=gk(Math.floor(x/GS),Math.floor(z/GS));(RC.get(k)||RC.set(k,[]).get(k)).push([x,z,(r[0]-q[0])/l,(r[1]-q[1])/l])}}}
+  for(const b of BIN){if(b.y0>3||b.H>16||b.own||b.gone)continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of b.r){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}
+   if(Math.abs(b.r.reduce((s,p,i)=>{const q=b.r[(i+1)%b.r.length];return s+p[0]*q[1]-q[0]*p[1]},0))>1400)continue;/* a hall with a siding, not a bridge */
+   const L=[];for(let i=Math.floor((x0-4)/GS);i<=Math.floor((x1+4)/GS);i++)for(let j=Math.floor((z0-4)/GS);j<=Math.floor((z1+4)/GS);j++)for(const q of RC.get(gk(i,j))||[])if(q[0]>x0-4&&q[0]<x1+4&&q[1]>z0-4&&q[1]<z1+4)L.push(q);
+   const In=(x,z)=>sdPoly(b.r,x,z).inside;if(!L.some(([x,z,tx,tz])=>{if(!In(x,z))return 0;let f=0,g=0;while(f<9&&In(x+tx*f,z+tz*f))f+=.5;while(g<9&&In(x-tx*g,z-tz*g))g+=.5;const m=(f-g)/2,X=x+tx*m,Z=z+tz*m;const w=f+g<8?3.5:5;return f+g<11&&In(X-tz*w,Z+tx*w)&&In(X+tz*w,Z-tx*w)}))continue;
+   b.y0=5.4;b.H=Math.max(b.H,8.4);b.legs=[];for(let i=0;i<b.r.length;i++){const p=b.r[i],q=b.r[(i+1)%b.r.length],l=Math.hypot(q[0]-p[0],q[1]-p[1]);for(let u=.6;u<l;u+=6){const X=mix(p[0],q[0],u/l),Z=mix(p[1],q[1],u/l),ox=(q[1]-p[1])/l*.45,oz=(p[0]-q[0])/l*.45;for(const s of[1,-1]){const x=X+ox*s,z=Z+oz*s;if(In(x,z)&&!L.some(t=>Math.hypot(t[0]-x,t[1]-z)<3.4)&&!b.legs.some(t=>Math.hypot(t[0]-x,t[1]-z)<2))b.legs.push([x,z])}}}}}
  for(const b of BIN){const mv=BM.v.length,mi=BM.i.length,mn=BM.n,H=b.H,ty=b.ty,y0=Math.min(b.y0,H-1),r=b.r,n=r.length,sd=b.sd||rnd();let u=0,x0=1e9,z0=1e9,x1=-1e9,z1=-1e9,cx=0,cz=0;
   for(let i=0;i<n;i++){const a=r[i],c=r[(i+1)%n],dx=c[0]-a[0],dz=c[1]-a[1],L=Math.hypot(dx,dz)||1,nx=dz/L,nz=-dx/L;
    const v0=pv(a[0],y0,a[1],nx,0,nz,u,H,sd,ty),v1=pv(c[0],y0,c[1],nx,0,nz,u+L,H,sd,ty),v2=pv(c[0],H,c[1],nx,0,nz,u+L,H,sd,ty),v3=pv(a[0],H,a[1],nx,0,nz,u,H,sd,ty);
@@ -830,6 +907,8 @@ function buildWorld(D){
   if(b.own||b.gone){BM.v.length=mv;BM.i.length=mi;BM.n=mn;if(b.gone)continue}
   /* Fort: old low blocks wear colonial facades between the glass towers */
   else if(ty<=1&&H<24&&H>5&&cx>-960&&cx<-330&&cz>-1720&&cz<-1150&&(cx*7+cz*13&3))for(let k=mn;k<BM.n;k++)if(BM.v.a[k*10+9]==ty)BM.v.a[k*10+9]=6;
+  if(b.legs){const t=earcut(r),D1=[0,0,0,22],P=q=>[q[0],y0,q[1]];for(let i=0;i<t.length;i+=3)face(P(r[t[i]]),P(r[t[i+1]]),P(r[t[i+2]]),D1,[0,-1,0]);
+   for(const[x,z]of b.legs){const R=ring4(x,z,.3);for(let k=0;k<4;k++){const A=R[k],B=R[(k+1)%4],o=[(A[0]+B[0])/2-x,0,(A[1]+B[1])/2-z];face([A[0],0,A[1]],[B[0],0,B[1]],[B[0],y0,B[1]],D1,o);face([A[0],0,A[1]],[B[0],y0,B[1]],[A[0],y0,A[1]],D1,o)}}}
   addCol(b.pod?{r,y0,top:14,H:14.01,x0,z0,x1,z1,ty:7,A}:{r,y0,top,H,x0,z0,x1,z1,ty:b.own?7:ty,A});if(ty==7&&!b.own)DOMES.push({r,H});if(ty==4&&!b.own)MOSQ.push({r,H});
   if(H>=60&&!b.pod)PT.push(cx,H+1.5,cz,2.4,0,.95,1)}
  /* ---- Lotus Tower (351.5 m): the mapped podium is a building above; here the stem, the bud (about 210-262 m) and the stepped antenna ---- */
@@ -845,11 +924,13 @@ function buildWorld(D){
  /* bridge ends shared with another bridge piece stay up, so chained pieces (the elevated highway) don't dip between them */
  for(const rd of D.R)if(rd[3]){const p=dec(rd,4);for(const q of[p[0],p[p.length-1]])BE.set(ek(q),(BE.get(ek(q))||0)+1)}
  /* where roads meet: cut = stretches of a road inside a junction, zeb = the junction has signals, cap = how far to round off each end so no ground shows between pieces */
- const RJ=D.R.map(rd=>{const p=dec(rd,4),cum=[0];for(let i=1;i<p.length;i++)cum.push(cum[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{c:rd[0],p,cum,len:cum[p.length-1],hw:(rd[1]?Math.max(RW[rd[0]],rd[1]*3.3+1):RW[rd[0]])/2,cut:[],cap:[0,0],br:rd[3]}}),RS=new Map();
+ const RJ=D.R.map(rd=>{const p=dec(rd,4),cum=[0];for(let i=1;i<p.length;i++)cum.push(cum[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{c:rd[0],p,cum,len:cum[p.length-1],nd:[],hw:(rd[1]?Math.max(RW[rd[0]],rd[1]*3.3+1):RW[rd[0]])/2,cut:[],cap:[0,0],br:rd[3]}}),RS=new Map();
  RJ.forEach((r,i)=>{for(let k=1;k<r.p.length;k++){const a=r.p[k-1],b=r.p[k],m=Math.ceil((r.cum[k]-r.cum[k-1])/20)||1;for(let j=0;j<=m;j++){const q=Math.floor(mix(a[0],b[0],j/m)/25)+','+Math.floor(mix(a[1],b[1],j/m)/25);(RS.get(q)||RS.set(q,new Set()).get(q)).add(i*4096+k)}}});
  RJ.forEach((r,i)=>{for(const e of[0,1]){const E=r.p[e?r.p.length-1:0],T=new Map(),X=Math.floor(E[0]/25),Z=Math.floor(E[1]/25);
   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const s of RS.get((X+a)+','+(Z+b))||[]){const j=Math.floor(s/4096),k=s%4096;if(j==i)continue;const o=RJ[j],A=o.p[k-1],B=o.p[k],dx=B[0]-A[0],dz=B[1]-A[1],t=clamp(((E[0]-A[0])*dx+(E[1]-A[1])*dz)/(dx*dx+dz*dz||1),0,1),d=Math.hypot(E[0]-A[0]-dx*t,E[1]-A[1]-dz*t);
    if(d<1.2&&!(T.has(j)&&T.get(j).d<=d))T.set(j,{o,d,u:mix(o.cum[k-1],o.cum[k],t)})}
+  /* where traffic can go from one road to the other: [place on this road, the other road, place on it] */
+  for(const t of T.values()){const u=e?r.len:0;r.nd.push([u,t.o,t.u]);if(t.u>1.5&&t.u<t.o.len-1.5)t.o.nd.push([t.u,r,u])}
   /* a roundabout closes on itself */
   if(Math.hypot(r.p[0][0]-r.p[r.p.length-1][0],r.p[0][1]-r.p[r.p.length-1][1])<1.2)r.cap[e]=r.hw;
   if(!T.size)continue;const L=[...T.values()],sg=D.TS.some(q=>Math.hypot(q[0]-E[0],q[1]-E[1])<30),thru=t=>t.u>1.5&&t.u<t.o.len-1.5,see=(a,b)=>b.c<=(a.c<=3?3:5);
@@ -917,7 +998,8 @@ function buildWorld(D){
    for(let i=2;i<pp.length;i+=4){const A=pp[i];if(!A)continue;const q=A[2],ox=A[0]-q[3]*sg*(2*hw+2.6),oz=A[1]+q[2]*sg*(2*hw+2.6);pole(ox,oz,0,7,.09);wire([A[0],7.8,A[1]],[ox,6.8,oz],.3)}}
   if(c<=4)for(let k=0;35*(k+.5)<len;k++){const q=at(35*(k+.5)),sd=k%2?1:-1;if(c<=3&&ev(35*(k+.5))<2&&onRoad(q[0]+q[3]*sd*(hw+.4),q[1]-q[2]*sd*(hw+.4),J))continue;PT.push(q[0]+q[3]*sd*hw,9+ev(35*(k+.5)),q[1]-q[2]*sd*hw,(c<2?2.6:2.2)*(1-.4*Math.max(...distr(q[0],q[1]))),c<2?.12:.07,c<2?.25:.85,0)}
   /* traffic: cars, tuk-tuks, and on the bigger roads buses */
-  if(c<=3){CARP.push({p,cum,len,w,ow:rd[2],el,hu:RO&&RO.at.length?Float32Array.from({length:Math.ceil(len/4)+1},(_,k)=>2*hu(k*4)):0,ins:RO&&RO.any?RO.in:0});const per=[35,40,60,90][c];for(let k=0;k<len/per;k++)for(const d of rd[2]?[1]:[1,-1])if(rnd()<.8){const q=rnd(),kd=c<=2&&q<.08?2:q<.4?1:0;
+  if(c<=4)CARP.push(J.R={J,c,p,cum,len,w,ow:rd[2],el,nd:[],st:[],h:-1,nc:0,hu:RO&&RO.at.length?Float32Array.from({length:Math.ceil(len/4)+1},(_,k)=>2*hu(k*4)):0,ins:RO&&RO.any?RO.in:0});
+  if(c<=3){const per=[35,40,60,90][c];for(let k=0;k<len/per;k++)for(const d of rd[2]?[1]:[1,-1])if(rnd()<.8){const q=rnd(),kd=c<=2&&q<.08?2:q<.4?1:0;
    CARS_.push({r:CARP.length-1,s:rnd()*len,d,kd,hu:rnd(),v:rr(.7,1.1)*[[17,14,11,9][c],9,10][kd],o:rd[2]?rr(-.25,.25):.25})}}}
  for(const d of DECKS){const x0=Math.min(d.a[0],d.b[0])-d.hw,x1=Math.max(d.a[0],d.b[0])+d.hw,z0=Math.min(d.a[1],d.b[1])-d.hw,z1=Math.max(d.a[1],d.b[1])+d.hw;d.deck=1;d.x0=x0;d.z0=z0;d.x1=x1;d.z1=z1;
   for(let i=Math.floor(x0/GS);i<=Math.floor(x1/GS);i++)for(let j=Math.floor(z0/GS);j<=Math.floor(z1/GS);j++){const k=gk(i,j);(GRID.get(k)||GRID.set(k,[]).get(k)).push(d)}}
@@ -926,16 +1008,27 @@ function buildWorld(D){
  if(D.LM.indep){const f=frame2(dec(D.LM.indep,0));pavilion(f.cx,f.cz,f.ux,f.uz,f.a-1,f.b-1,2.6,7.5,3)}
  if(D.LM.seema){const f=frame2(dec(D.LM.seema,0));for(const k of[-1,0,1])pavilion(f.cx+f.ux*k*Math.min(17,f.a*.6),f.cz+f.uz*k*Math.min(17,f.a*.6),f.ux,f.uz,k?4.5:6.5,k?4.5:6.5,1.3,k?4.2:5.2,2)}
  /* ---- railway: tracks drawn like roads (class 6), pieces chained end to end so trains run the whole line ---- */
+ /* the mapped track runs through or against some mapped walls: bend it gently aside until a coach fits past */
+ const clearOf=p=>{const wall=(L,x,z)=>{let b=null;for(const c of L){if(x<c.x0-2.4||x>c.x1+2.4||z<c.z0-2.4||z>c.z1+2.4)continue;const q=sdPoly(c.r,x,z),n=q.inside?q.d+2.4:2.4-q.d;if(n>0&&(!b||n>b[0]))b=[n,q.inside?-q.nx:q.nx,q.inside?-q.nz:q.nz,c]}return b};
+  const P=[p[0]];for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],m=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3)||1;for(let j=1;j<=m;j++)P.push([mix(a[0],b[0],j/m),mix(a[1],b[1],j/m)])}
+  const n=P.length,O=P.map(()=>[0,0]),C=P.map(q=>{const S=new Set();for(const a of[-10,10])for(const b of[-10,10])near(q[0]+a,q[1]+b,c=>{if(!c.cyl&&!c.deck&&c.r&&c.y0<4&&c.top>1&&q[0]>c.x0-12&&q[0]<c.x1+12&&q[1]>c.z0-12&&q[1]<c.z1+12)S.add(c)});return S.size?[...S]:0});
+  /* a building the track runs into is passed on one side all along: the side most of the track is on already */
+  const dir=i=>{const a=P[Math.max(i-1,0)],b=P[Math.min(i+1,n-1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l]},off=(i,c,o)=>{const[tx,tz]=dir(i);return(P[i][0]+o[0]-(c.x0+c.x1)/2)*-tz+(P[i][1]+o[1]-(c.z0+c.z1)/2)*tx},SD=new Map();let hit=0;
+  P.forEach((q,i)=>{const w=C[i]&&wall(C[i],q[0],q[1]);if(w){hit=1;if(w[0]>2.4)SD.set(w[3],(SD.get(w[3])||1e-6)+off(i,w[3],O[i]))}});if(!hit)return p;
+  for(let r=0;r<300;r++){for(let i=1;i<n-1;i++)for(const k of[0,1])O[i][k]=mix(O[i][k],(O[i-1][k]+O[i+1][k])/2,r<240?.8:.1);for(let i=0;i<n;i++){const w=C[i]&&wall(C[i],P[i][0]+O[i][0],P[i][1]+O[i][1]);if(w){const b=SD.get(w[3]);if(b){const[tx,tz]=dir(i),s=off(i,w[3],O[i])*b;if(s<0||Math.abs(w[1]*tx+w[2]*tz)>.7&&w[0]>2.4){w[0]=.6;w[1]=-tz*Math.sign(b);w[2]=tx*Math.sign(b)}}
+    O[i][0]+=w[1]*w[0];O[i][1]+=w[2]*w[0]}}}
+  return P.map((q,i)=>[q[0]+O[i][0],q[1]+O[i][1]])};
  {const pcs=D.RL.map(a=>dec(a,0)),key=q=>Math.round(q[0])+','+Math.round(q[1]),used=new Set(),ends=new Map();
   pcs.forEach((p,i)=>{for(const q of[p[0],p[p.length-1]])(ends.get(key(q))||ends.set(key(q),[]).get(key(q))).push(i)});
   for(let i=0;i<pcs.length;i++){if(used.has(i))continue;used.add(i);let ch=pcs[i].slice();
-   for(const back of[0,1]){for(;;){const e=ch[ch.length-1],nx=(ends.get(key(e))||[]).find(j=>!used.has(j));if(nx===undefined)break;used.add(nx);let q=pcs[nx];if(key(q[0])!=key(e))q=q.slice().reverse();ch=ch.concat(q.slice(1))}ch.reverse()}
-   const cum=[0];for(let k=1;k<ch.length;k++)cum.push(cum[k-1]+Math.hypot(ch[k][0]-ch[k-1][0],ch[k][1]-ch[k-1][1]));RAILS.push({p:ch,cum,len:cum[cum.length-1]})}
+   for(const back of[0,1]){for(;;){const e=ch[ch.length-1],f=ch[ch.length-2];let q=null,nx,bd=.8;/* the piece that runs on straightest: a train cannot turn back at a switch */
+     for(const j of ends.get(key(e))||[]){if(used.has(j))continue;const w=key(pcs[j][0])==key(e)?pcs[j]:pcs[j].slice().reverse(),d=nrm([e[0]-f[0],0,e[1]-f[1]]),g=nrm([w[1][0]-e[0],0,w[1][1]-e[1]]),k=d[0]*g[0]+d[2]*g[2];if(k>bd){bd=k;q=w;nx=j}}
+     if(!q)break;used.add(nx);ch=ch.concat(q.slice(1))}ch.reverse()}
+   ch=clearOf(ch);const cum=[0];for(let k=1;k<ch.length;k++)cum.push(cum[k-1]+Math.hypot(ch[k][0]-ch[k-1][0],ch[k][1]-ch[k-1][1]));RAILS.push({p:ch,cum,len:cum[cum.length-1]})}
   for(const R of RAILS){const p=R.p,n=p.length,b0=RM.n;for(let i=0;i<n;i++){const a=p[Math.max(i-1,0)],e=p[Math.min(i+1,n-1)],l=Math.hypot(e[0]-a[0],e[1]-a[1])||1,tx=(e[0]-a[0])/l,tz=(e[1]-a[1])/l;
     RM.v.push(p[i][0]-tz*1.6,.16,p[i][1]+tx*1.6,R.cum[i],0,6,3.2,p[i][0]+tz*1.6,.16,p[i][1]-tx*1.6,R.cum[i],1,6,3.2);RM.n+=2}for(let i=0;i<n-1;i++){const a=b0+i*2;RM.i.push(a,a+1,a+2,a+1,a+3,a+2)}}
-  for(const R of RAILS.filter(R=>R.len>1500).sort((a,b)=>b.len-a.len).slice(0,4))for(const d of[1,-1])TRAINS.push({R,s:rnd()*R.len,d,v:rr(14,20)});
-  /* the two trains of a track run the same way, half a line apart, so they never meet head-on */
-  TRAINS.forEach((T,i)=>{const A=TRAINS[i-1];if(i%2){T.d=A.d;T.v=A.v;T.s=A.s+T.R.len/2}else T.d=i%4?-1:1})}
+  /* one train to a line, there and back, so two never meet head-on */
+  for(const R of RAILS.slice().sort((a,b)=>b.len-a.len).slice(0,8))TRAINS.push({R,s:mix(161,R.len-14,rnd()),d:1,v:rr(14,20),u:0,w:0})}
  /* ---- landmarks: Town Hall dome, Red Mosque minarets and domes, the Gangaramaya dagoba, clock towers, the lighthouse beacon ---- */
  for(const d of DOMES){const f=frame2(d.r),R=Math.min(f.a,f.b)*.33,H=d.H;
   lathe2(f.cx,f.cz,[[R*1.1,H],[R*1.1,H+R*.55],[R,H+R*.6],[R*.96,H+R*.9],[R*.8,H+R*1.25],[R*.52,H+R*1.5],[R*.2,H+R*1.62],[.9,H+R*1.64],[.9,H+R*1.95],[.05,H+R*2.2]],28,26)}
@@ -952,8 +1045,11 @@ function buildWorld(D){
    RM.v.push(p[i][0]-tz*1.2,.13,p[i][1]+tx*1.2,u,0,7,2.4,p[i][0]+tz*1.2,.13,p[i][1]-tx*1.2,u,1,7,2.4);RM.n+=2}for(let i=0;i<n-1;i++){const a=b0+i*2;RM.i.push(a,a+1,a+2,a+1,a+3,a+2)}}
  /* ---- traffic signals: a pole each side of the junction, heads facing along the nearest road ---- */
  for(const[x,z]of D.TS){let best=null,bd=1e9;for(const k of[0,-1,1].flatMap(i=>[0,-1,1].map(j=>(Math.floor(x/50)+i)+','+(Math.floor(z/50)+j))))for(const S of SEGG.get(k)||[]){const[a,b]=S,dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1,t=clamp(((x-a[0])*dx+(z-a[1])*dz)/L2,0,1),d=Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);if(d<bd){bd=d;best=S}}
-  if(!best||bd>25)continue;const[a,b,hw]=best,L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,ph=rnd();
+  if(!best||bd>25)continue;const[a,b,hw]=best,L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;let ph=rnd();
+  /* the lights of one junction work together: the same along a road, opposite across it */
+  {let S=null,m=60;for(const q of SIG){const d=Math.hypot(q.x-x,q.z-z);if(d<m){m=d;S=q}}if(S)ph=(S.ph+(Math.abs(S.ux*ux+S.uz*uz)>.7?0:.5))%1;SIG.push({x,z,ux,uz,ph})}
   for(const sg of[-1,1]){const px=x+uz*sg*(hw+1.2),pz=z-ux*sg*(hw+1.2);pole(px,pz,0,4.6,.09);obox(px,pz,ux,uz,.22,.2,4.6,5.8,27,ph,false)}}
+ linkRoads(RS,RJ);
  /* ---- cargo ships moving along the offshore lanes ---- */
  for(let k=0;k<6;k++){const z0=rr(-7000,3500),x0=rr(-9000,-5200);SHIPS.push({a:[x0,z0],b:[x0+rr(-800,800),z0+(k%2?1:-1)*rr(3000,6000)],t:rnd(),v:rr(.004,.008),L:rr(150,280)})}
  /* ---- ships riding at anchor off the coast ---- */
@@ -1178,7 +1274,7 @@ function signAtlas(){const c=document.createElement('canvas');c.width=c.height=1
   const t=k==0&&si?s[0]:k==1&&ta?s[1]:k==3&&si&&ta?s[3]+'  ·  '+s[4]+'  ·  '+s[5]:s[2];g.font='700 36px '+F;g.fillText(t,x+256,y+34,476)}
  return c}
 function initGL(){
- P={sky:prog(FSV,SKY_F),bld:prog(BLD_V,BLD_F),gnd:prog(PL_V,GND_F),tuft:prog(TUFT_V,TREE_F),wat:prog(PL_V,WAT_F),road:prog(RD_V,RD_F),pt:prog(PT_V,PT_F),car:prog(CAR_V,PT_F),tree:prog(TREE_V,TREE_F),ring:prog(RING_V,RING_F),wire:prog(WIRE_V,WIRE_F),ft:prog(FT_V,PT_F),rain:prog(RAIN_V,RAIN_F),down:prog(FSV,DOWN_F),up:prog(FSV,UP_F),fin:prog(FSV,FIN_F),gr:prog(FSV,GR_F),body:prog(BODY_V,BODY_F),prop:prog(PROP_V,PROP_F)};
+ P={sky:prog(FSV,SKY_F),bld:prog(BLD_V,BLD_F),gnd:prog(PL_V,GND_F),tuft:prog(TUFT_V,TREE_F),wat:prog(PL_V,WAT_F),road:prog(RD_V,RD_F),pt:prog(PT_V,PT_F),car:prog(CAR_V,PT_F),tree:prog(TREE_V,TREE_F),ring:prog(RING_V,RING_F),wire:prog(WIRE_V,WIRE_F),ft:prog(FT_V,PT_F),rain:prog(RAIN_V,RAIN_F),down:prog(FSV,DOWN_F),up:prog(FSV,UP_F),fin:prog(FSV,FIN_F),gr:prog(FSV,GR_F),body:prog(BODY_V,BODY_F),shd:prog(SHD_V,SHD_F),prop:prog(PROP_V,PROP_F)};
  maxPt=gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1];
  /* noise texture: G is R shifted by (37,17) so one fetch gives smooth 3D value noise */
  const N=256,r=new Uint8Array(N*N),d=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++)r[i]=rnd()*256;
@@ -1195,7 +1291,7 @@ function initGL(){
  vR=gl.createVertexArray();gl.bindVertexArray(vR);vbuf(new Float32Array(RM.v));attr(0,3,28,0);attr(1,4,28,12);nR=RM.i.length;nPv=RM.p.length;vbuf(new Uint32Array(RM.i.concat(RM.p)),gl.ELEMENT_ARRAY_BUFFER);
  const E=60000;vPl=gl.createVertexArray();gl.bindVertexArray(vPl);{/* the ground as a grid of tiles: one huge quad loses depth precision near the horizon */const g=[-E,-20000,-10000,-6000,-4000,-3000,-2000,-1000,0,1000,2000,3000,4000,6000,10000,20000,E],v=[];for(let i=0;i<16;i++)for(let j=0;j<16;j++){const x0=g[i],x1=g[i+1],z0=g[j],z1=g[j+1];v.push(x0,0,z0,x1,0,z0,x0,0,z1,x1,0,z0,x1,0,z1,x0,0,z1)}vbuf(new Float32Array(v));nPl=v.length/3}attr(0,3,12,0);
  vPt=gl.createVertexArray();gl.bindVertexArray(vPt);vbuf(new Float32Array(PT));attr(0,3,28,0);attr(1,4,28,12);nPt=PT.length/7;
- CARS=CARS_.slice(0,9000);nCar=CARS.length;CB=new Float32Array(nCar*18);
+ CARP.forEach((R,i)=>R.id=i);CARS=CARS_.slice(0,9000).map(c=>({...c,o:lane(c,CARP[c.r]),i:1,t:null,u:-1,vt:0,w:0,x:NaN,z:NaN,ex:0,ez:0,hx:0,hz:0}));nCar=CARS.length;CB=new Float32Array(nCar*18);
  vCar=gl.createVertexArray();gl.bindVertexArray(vCar);carBuf=vbuf(CB,gl.ARRAY_BUFFER,gl.DYNAMIC_DRAW);attr(0,3,24,0);attr(1,3,24,12);
  {const v=[],ix=[],A=48,B=8;for(let i=0;i<=A;i++)for(let j=0;j<=B;j++){const u=i/A*6.2832,w=j/B*6.2832,cu=Math.cos(u),su=Math.sin(u),cw=Math.cos(w),sw=Math.sin(w);v.push(cu*(1+.07*cw),su*(1+.07*cw),.07*sw,cu*cw,su*cw,sw)}
   for(let i=0;i<A;i++)for(let j=0;j<B;j++){const a=i*(B+1)+j,b=a+B+1;ix.push(a,b,a+1,a+1,b,b+1)}
@@ -1238,17 +1334,21 @@ function resize(){
 }
 
 /* ================= traffic ================= */
-/* cars run along the trunk-to-tertiary roads, keeping left as Sri Lankan traffic does, and wrap at the ends */
 /* trains (lit carriage windows, a headlight and a red tail lamp) and ships (deck, mast and side lights), as moving sprites */
 function railAt(R,s){s=((s%R.len)+R.len)%R.len;let lo=1,hi=R.p.length-1;while(lo<hi){const m=(lo+hi)>>1;if(R.cum[m]<s)lo=m+1;else hi=m}const a=R.p[lo-1],b=R.p[lo],l=(R.cum[lo]-R.cum[lo-1])||1,t=(s-R.cum[lo-1])/l;return[mix(a[0],b[0],t),mix(a[1],b[1],t),(b[0]-a[0])/l,(b[1]-a[1])/l]}
 function moving(dt){let k=0;const put=(x,y,z,sz,h,sa)=>{const q=k++*7;MOVB[q]=x;MOVB[q+1]=y;MOVB[q+2]=z;MOVB[q+3]=sz;MOVB[q+4]=h;MOVB[q+5]=sa;MOVB[q+6]=0};
  VEH[3].n=VEH[4].n=0;
- TRAINS.forEach((T,i)=>{T.s+=T.v*T.d*dt;for(let c=0;c<8;c++){const s=T.s-T.d*c*21,[x,z,dx,dz]=railAt(T.R,s),fx=dx*T.d,fz=dz*T.d,far=Math.hypot(x-pos[0],z-pos[2]);
+ for(const X of XING)X.on=0;const tails=[];
+ TRAINS.forEach((T,i)=>{/* slow down for the end of the line, wait, and leave the other way with the rear cab in front */
+  const left=T.d>0?T.R.len-14-T.s:T.s-14;T.u+=clamp(Math.min(T.v,Math.sqrt(Math.max(left,0)*1.2))-T.u,-3*dt,.6*dt);T.s+=Math.min(T.u*dt,Math.max(left,0))*T.d;if(left<.3){T.u=0;if((T.w+=dt)>9){T.w=0;T.s-=T.d*147;T.d=-T.d}}
+  for(const X of XING)if(X.L==T.R){const q=(X.s-T.s)*T.d;if(q>-175&&q<25+T.u*5)X.on=1}
+  for(let c=0;c<8;c++){const s=T.s-T.d*c*21,[x,z,dx,dz]=railAt(T.R,s),fx=dx*T.d,fz=dz*T.d,far=Math.hypot(x-pos[0],z-pos[2]);
    /* within 1.5 km a body resting on its two bogies, so it swings round curves; the window dots fade in further off */
    if(far<1500){const a=railAt(T.R,s+T.d*7),b=railAt(T.R,s-T.d*7);let ux=a[0]-b[0],uz=a[1]-b[1],l=Math.hypot(ux,uz),mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if(l>15||l<5){ux=fx;uz=fz;l=1;mx=x;mz=z}
-    const V=VEH[c?4:3],o=c?0:8/l;V.a.set([mx+ux*o,.1,mz+uz*o,i%4<2?.8:.7,Math.atan2(ux,uz),1,1,1],V.n++*8)}
+    if(c==7){tails.push([mx-ux*8/l,.1,mz-uz*8/l,i%4<2?1.8:1.7,Math.atan2(-ux,-uz),1,1,1]);}else{const V=VEH[c?4:3],o=c?0:8/l;V.a.set([mx+ux*o,.1,mz+uz*o,i%4<2?.8:.7,Math.atan2(ux,uz),1,1,1],V.n++*8)}}
    for(let w=-2;w<=2;w++)for(const sd of[-1,1])put(x+fx*w*3.6+fz*sd*1.5,2.6,z+fz*w*3.6-fx*sd*1.5,1.1*clamp((far-400)/600,0,1),.11,.35)}
   const[hx,hz,dx,dz]=railAt(T.R,T.s+T.d*11),[tx,tz]=railAt(T.R,T.s-T.d*158);put(hx,2,hz,mix(1.4,4,clamp(Math.hypot(hx-pos[0],hz-pos[2])/500,0,1)),.12,.1);put(tx,2.4,tz,1.8,0,.95)});
+ VEH[3].nb=VEH[3].n;for(const t of tails)VEH[3].a.set(t,VEH[3].n++*8);
  for(const V of[VEH[3],VEH[4]])if(V.n){gl.bindBuffer(gl.ARRAY_BUFFER,V.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,V.a,0,V.n*8)}
  for(const S of SHIPS){S.t+=S.v*dt;const u=1-Math.abs(1-(S.t%2)),x=mix(S.a[0],S.b[0],u),z=mix(S.a[1],S.b[1],u),L=Math.hypot(S.b[0]-S.a[0],S.b[1]-S.a[1]),dx=(S.b[0]-S.a[0])/L,dz=(S.b[1]-S.a[1])/L;
   for(let i=0;i<10;i++){const t=(i/9-.5)*S.L;put(x+dx*t,12,z+dz*t,2,.12,.3)}put(x+dx*S.L*.45,36,z+dz*S.L*.45,2.4,.12,.05);put(x+dz*12,15,z-dx*12,2,0,.95);put(x-dz*12,15,z+dx*12,2,.33,.95);put(x,40,z,70,.08,.5);MOVB[(k-1)*7+6]=2}
@@ -1278,13 +1378,38 @@ const VNEAR=[()=>[...loft([[-2.08,.42,.66,.6],[-2,.32,.82,.76],[-1.7,.26,.92,.84
  ()=>[...loft([[-5.06,.5,2.6,1.02],[-4.9,.36,2.8,1.16],[-4.4,.33,2.84,1.2],[4.4,.33,2.84,1.2],[4.9,.36,2.78,1.16],[5.06,.5,2.55,1.02]],6,.28,20),
   ...loft([[-5.08,1.6,2.36,.98],[-4.91,1.52,2.42,1.175],[-4.4,1.5,2.44,1.215],[4.4,1.5,2.44,1.215],[4.91,1.42,2.42,1.175],[5.085,1.4,2.36,.98]],(x,y,z)=>z>4.95?2:7,.16,20),...wheels(1.13,[-3.2,3.2],.48,.1),
   ...boxes([...[-1,1].flatMap(s=>[-3.6,-2.4,-1.2,0,1.2,2.4,3.6].map(z=>[[s*1.2,1.97,z],[.03,.48,.06],6])),...LP2(.78,.8,5.03,.2,4),...LP2(.82,.95,-5.03,.16,5),[[0,2.56,5.02],[.6,.09,.05],7],[[0,.52,5.03],[.8,.07,.05],3],...LP2(1.3,2.05,4.95,.07,3)])]];
-function traffic(dt){for(const V of VEH)V.n=0;for(let k=0;k<nCar;k++){const c=CARS[k],R=CARP[c.r],p=R.p,cm=R.cum;c.s+=c.v*c.d*dt;if(c.s>R.len)c.s-=R.len;else if(c.s<0)c.s+=R.len;
+/* cars, tuk-tuks and buses keep left, as in Sri Lanka, and drive from road to road through the junctions.
+   At each junction a driver picks the next way: straight on rather than a sharp turn, emptier rather than full, a side street only when nothing else leads on */
+/* lanes: the middle of the left half, or on a one-way road two or three lanes clear of the barrier on the right */
+const lane=(c,R)=>R.ow?R.w>12?[-.06,.13,.32][c.hu*3|0]:[0,.28][c.hu*2|0]:.25;
+let FR=0;const NX=new Int32Array(9000),HL=[2.1,1.3,5.1];
+function pickWay(c){const R=CARP[c.r],end=c.d>0?R.len:0;let N=null;for(const n of R.nd)if(((n.u-c.s)*c.d>.05||n.u==end)&&(!N||(n.u-N.u)*c.d<0))N=n;if(!N)N={u:end,to:[]};
+ const load=Q=>20*Q.nc/(Q.len+40),h=railAt(R,clamp(N.u,.01,R.len-.01)),last=Math.abs(N.u-end)<1.6;let b=last?1e9:load(R)+Math.random()*1.5,t={u:last?end:N.u,Q:last&&!R.ow?R:null,v:end,d:-c.d,turn:last?2:0};
+ for(const[Q,v]of N.to)for(const d of Q.ow?[1]:[1,-1]){if((d>0?Q.len-v:v)<1)continue;const g=railAt(Q,clamp(v+d*.5,.01,Q.len-.01)),k=(h[2]*g[2]+h[3]*g[3])*c.d*d,q=load(Q)+(1-k)*.5+Math.random()*1.5+(Q.c>3?6:0)+(k<-.8?20:0);if(q<b){b=q;t={u:N.u,Q,v,d,turn:1-k}}}
+ t.stuck=last&&!t.Q;return t}
+/* how fast the way ahead allows: the vehicle in front (here or on the next road), a red light, a train at the crossing, a sharp turn */
+function paceOf(c,k,R){let g=1e9,g1;const L=HL[c.kd];
+ for(let j=R.h;j>=0;j=NX[j]){const e=CARS[j],D=(e.s-c.s)*c.d;if(j==k||e.d!=c.d||D<0||D==0&&j>k||R.ow&&Math.abs(e.o-c.o)*R.w>2)continue;g=Math.min(g,D-L-HL[e.kd])}
+ for(const S of R.st){const D=((c.d>0?S.a:S.b)-c.s)*c.d-L;if(D<-1.2||D>70)continue;let shut;if(S.xs)shut=S.xs.some(X=>X.on);else{const q=(TIME/20+S.ph)%1;shut=q>.45&&(q>.55||D>6)}if(shut)g=Math.min(g,D+1.5)}
+ const t=c.t,D=(t.u-c.s)*c.d;g1=g;if(t.Q&&t.Q!=R&&D<70)for(let j=t.Q.h;j>=0;j=NX[j]){const e=CARS[j],E=(e.s-t.v)*t.d;if(j!=k&&e.d==t.d&&E>-1&&!(t.Q.ow&&Math.abs(e.o-lane(c,t.Q))*t.Q.w>2))g=Math.min(g,D+E-L-HL[e.kd])}
+ /* packed junctions can lock solid: after 14 s without a reason on his own road a driver looks for another way, then edges in */
+ if(g<2&&g1>3&&c.u<.3){if(TIME-(c.w=c.w||TIME)>14){c.w=0;c.t=pickWay(c);return 4}}else c.w=0;
+ return Math.min(R.c>3?Math.min(c.v,8):c.v,Math.max(0,(g-1.5)*.7),t.turn>.3?4+Math.max(0,D)*.6:99)}
+function traffic(dt){for(const V of VEH)V.n=0;const nc=Math.floor(nCar*QP().cars);FR++;for(const R of CARP){R.h=-1;R.nc=0}for(let k=0;k<nc;k++){const R=CARP[CARS[k].r];NX[k]=R.h;R.h=k;R.nc++}
+ const dt1=dt;
+ for(let k=0;k<nc;k++){const c=CARS[k];let R=CARP[c.r],jump=0,dt=dt1;const far=Math.abs(c.x-pos[0])+Math.abs(c.z-pos[2])>1500;if(far){if(k+FR&3)continue;dt*=4}/* far off, every fourth frame is plenty */if(!c.t)c.t=pickWay(c);if(c.u<0||!(k+FR&(far?15:3)))c.vt=paceOf(c,k,R);if(c.u<0)c.u=c.vt;
+ c.u+=clamp(c.vt-c.u,-14*dt,3.5*dt);c.s+=c.u*c.d*dt;
+ {const t=c.t,over=(c.s-t.u)*c.d;if(over>=0){if(t.Q){c.r=t.Q.id;R=t.Q;c.s=clamp(t.v+t.d*over,0,R.len);c.d=t.d;c.o=lane(c,R);c.i=1;jump=1}else if(t.stuck)c.s=t.u;c.t=t.stuck?t:null}}
+ const p=R.p,cm=R.cum,i0=c.i;
  let i=c.i||1;while(i<p.length-1&&cm[i]<c.s)i++;while(i>1&&cm[i-1]>c.s)i--;c.i=i;
- const a=p[i-1],b=p[i],l=(cm[i]-cm[i-1])||1,t=(c.s-cm[i-1])/l,dx=(b[0]-a[0])/l*c.d,dz=(b[1]-a[1])/l*c.d,o=(R.hu?R.hu[c.s/4|0]:R.w)*c.o,x=mix(a[0],b[0],t)+dz*o,z=mix(a[1],b[1],t)-dx*o;
+ const a=p[i-1],b=p[i],l=(cm[i]-cm[i-1])||1,t=(c.s-cm[i-1])/l,tx=(b[0]-a[0])/l*c.d,tz=(b[1]-a[1])/l*c.d,o=(R.hu?R.hu[c.s/4|0]:R.w)*c.o,X=mix(a[0],b[0],t)+tz*o,Z=mix(a[1],b[1],t)-tx*o;
+ /* steer through corners: what a bend or a new road would jump is eased out over the next few metres */
+ if(!(c.x==c.x)||far){c.ex=c.ez=0;c.hx=tx;c.hz=tz}else if(jump||i!=i0){c.ex=c.x+c.hx*c.u*dt-X;c.ez=c.z+c.hz*c.u*dt-Z}
+ if(!far){const q=Math.exp(-c.u*dt/5),r=1-Math.exp(-c.u*dt/3);c.ex*=q;c.ez*=q;const f=c.hx*tx+c.hz*tz<-.9?.4:0,hx=c.hx+(tx+tz*f-c.hx)*r,hz=c.hz+(tz-tx*f-c.hz)*r,m=Math.hypot(hx,hz)||1;c.hx=hx/m;c.hz=hz/m}
+ const x=c.x=X+c.ex,z=c.z=Z+c.ez,dx=c.hx,dz=c.hz;
  /* a car shows two lamps, a tuk-tuk one, a bus two wide-set lamps and its coloured interior lights */
  const sp=[.75,0,1.1][c.kd],put=(j,lat,y,kind)=>{const q=k*18+j*6;CB[q]=x+dz*lat;CB[q+1]=y;CB[q+2]=z-dx*lat;CB[q+3]=dx;CB[q+4]=dz;CB[q+5]=kind};
- if(R.ins&&R.ins(c.s)){for(const j of[0,1,2])put(j,0,0,-1);continue} /* out of sight while passing through a building */
- const ey=R.el?R.el(c.s):0;if(k<nCar*QP().cars&&Math.abs(x-pos[0])<300&&Math.abs(z-pos[2])<300&&VEH[c.kd].n<VMAX){const V=VEH[c.kd+(QL&&Math.hypot(x-pos[0],pos[1],z-pos[2])<80?5:0)];V.a.set([x,ey+.16,z,c.hu*7%1,Math.atan2(dx,dz),1,1,1],V.n++*8)}put(0,sp,.85+ey,0);put(1,-sp,.85+ey,c.kd==1?-1:0);put(2,0,2.4+ey,c.kd==2?1+c.hu:-1)}
+ const ey=R.el?R.el(c.s):0;if(Math.abs(x-pos[0])<300&&Math.abs(z-pos[2])<300&&VEH[c.kd].n<VMAX){const V=VEH[c.kd+(QL&&Math.hypot(x-pos[0],pos[1],z-pos[2])<80?5:0)];V.a.set([x,ey+.16,z,c.hu*7%1,Math.atan2(dx,dz),1,1,1],V.n++*8)}put(0,sp,.85+ey,0);put(1,-sp,.85+ey,c.kd==1?-1:0);put(2,0,2.4+ey,c.kd==2?1+c.hu:-1)}
  gl.bindBuffer(gl.ARRAY_BUFFER,carBuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,CB);for(const V of VEH)if(V.n){gl.bindBuffer(gl.ARRAY_BUFFER,V.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,V.a,0,V.n*8)}}
 
 /* ================= camera, flight, input ================= */
@@ -1304,6 +1429,10 @@ function basis(){const cp=Math.cos(pit),sp=Math.sin(pit),cy=Math.cos(yaw),sy=Mat
 /* the drone is a 0.45 m sphere: pushed out of footprints, roofs, deck undersides and the Lotus Tower along the shallowest way out; hard hits bounce and shake */
 /* attitude: 0 level, PI upside down, PI/2 on its side (knife-edge); the drone is 0.9 m across and 0.3 m tall, so its collision size turns with it */
 let bump=0,att=0,attT=0;const drH=()=>mix(.45,.15,Math.abs(Math.sin(att))),drV=()=>mix(.15,.45,Math.abs(Math.sin(att)));
+/* height of the roof, deck or ground straight below a point */
+function under(x,z,y){let t=0;near(x,z,c=>{if(c.cyl||x<c.x0||x>c.x1||z<c.z0||z>c.z1)return;let h=c.top;
+ if(c.deck){const dx=c.b[0]-c.a[0],dz=c.b[1]-c.a[1],k=clamp(((x-c.a[0])*dx+(z-c.a[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-c.a[0]-dx*k,z-c.a[1]-dz*k)>c.hw)return;h=mix(c.ea,c.eb,k)+.28}
+ if(h<=y&&h>t&&(c.deck||sdPoly(c.r,x,z).inside))t=h});return t}
 function collide(){let hit=0;const DH=drH(),DV=drV();const res=(nx,ny,nz)=>{const vn=vel[0]*nx+vel[1]*ny+vel[2]*nz;if(vn<0){hit=Math.max(hit,-vn);vel[0]-=nx*vn*1.3;vel[1]-=ny*vn*1.3;vel[2]-=nz*vn*1.3}};
  if(pos[1]<1){pos[1]=1;res(0,1,0)}
  for(let it=0;it<2;it++){const seen=new Set();
@@ -1475,47 +1604,59 @@ for(const t of['pointerup','touchend'])addEventListener(t,()=>{if(AC&&!paused&&A
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(AC)AC.suspend()}else if(AC&&!paused)AC.resume()});
 addEventListener('orientationchange',()=>setTimeout(resize,350)); /* iPhones report the old size at first */
 /* back to the start screen: title up, slow cinematic flyover, mouse released */
-/* show each sound switch's state in the key panel */
-function sw(){$('sT').textContent=TODS[tod].n.toLowerCase();$('sY').textContent=WXS[wx].n.toLowerCase();$('sP').textContent=QP().n.toLowerCase();for(const[k,v]of[['KeyT',TODS[tod].n],['KeyY',WXS[wx].n],['KeyP',QP().n]])document.querySelector(`#tb [data-c=${k}]`).textContent=v;for(const[k,v]of[['KeyM',mute],['KeyB',noMusic],['KeyV',!batOn]])document.querySelector(`#tb [data-c=${k}]`).classList.toggle('off',!!v);$('sV').textContent='battery '+(batOn?'on':'off');for(const[k,v]of[['KeyM',mute],['KeyN',noDrone],['KeyB',noMusic],['KeyL',!film]])document.querySelector(`#keys b[data-k=${k}]`).classList.toggle('off',!!v)}
+/* show each setting's state in the settings screen and on the touch buttons */
+function sw(){for(const[k,v]of Object.entries({KeyP:QP().n,KeyL:film,KeyU:fpsOn,KeyT:TODS[tod].n,KeyY:WXS[wx].n,KeyM:!mute,KeyN:!noDrone,KeyB:!noMusic,KeyV:batOn,Digit3:third?'behind':'drone'}))document.querySelector(`#st [data-o=${k}] b`).textContent=typeof v=='string'?v:v?'on':'off';
+ for(const[k,v]of[['KeyT',TODS[tod].n],['KeyY',WXS[wx].n],['KeyP',QP().n]])document.querySelector(`#tb [data-c=${k}]`).textContent=v;for(const[k,v]of[['KeyM',mute],['KeyB',noMusic],['KeyV',!batOn]])document.querySelector(`#tb [data-c=${k}]`).classList.toggle('off',!!v);}
 /* pause freezes the world and the sound; only the MENU button goes to the start screen */
 let paused=0;
-function pause(){if(paused||(mode!=1&&mode!=3))return;paused=1;PAUSE=1;for(const k in K){K[k]=0;lit(k,0)}$('pz').classList.add('on');if(AC)AC.suspend()}
-function unpause(){paused=0;PAUSE=0;$('pz').classList.remove('on');if(AC)AC.resume()}
-function resume(){if(!paused)return;unpause();if(mode==1&&!PH&&cv.requestPointerLock)try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}}
-$('pz').addEventListener('click',e=>{if(e.target.id=='pzM')home();else resume()});
-function home(){if(paused)unpause();mode=0;ui.classList.remove('fly');$('osd').classList.remove('on');for(const k in K){K[k]=0;lit(k,0)}if(document.pointerLockElement)document.exitPointerLock()}
+function pause(){if(paused||(mode!=1&&mode!=3))return;paused=1;PAUSE=1;for(const k in K)K[k]=0;$('pz').classList.add('on');document.body.classList.add('pz');if(AC)AC.suspend()}
+function unpause(){paused=0;PAUSE=0;$('pz').classList.remove('on');document.body.classList.remove('pz');if(AC)AC.resume()}
+const grab=()=>{if(!PH&&cv.requestPointerLock)try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+function resume(){if(!paused)return;unpause();if(mode==1)grab()}
+const settings=on=>{sw();$('st').classList.toggle('on',on)};
+$('pz').addEventListener('click',e=>{document.activeElement.blur();if(e.target.id=='pzM')home();else if(e.target.id=='pzS')settings(true);else if(e.target.id=='pzC')$('ct').classList.add('on');else resume()});
+/* start menu; a button that kept the focus would be pressed again by Space, the climb key */
+$('mn').addEventListener('click',e=>{const g=e.target.dataset.g;if(!g)return;document.activeElement.blur();if(g=='set')return settings(true);if(g=='ctl')return $('ct').classList.add('on');JOB=null;COURSE=[];fly();grab();if(g=='trial')newCourse();if(g=='job')newJob()});
+$('ct').addEventListener('click',e=>{if(e.target.id=='ct'||e.target.tagName=='BUTTON'){document.activeElement.blur();$('ct').classList.remove('on')}});
+$('st').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.o)option(b.dataset.o);else if(b||e.target.id=='st')settings(false)});
+function home(){if(paused)unpause();mode=0;ui.classList.remove('fly','hide');$('osd').classList.remove('on');for(const k in K)K[k]=0;if(document.pointerLockElement)document.exitPointerLock()}
 /* Chrome spends the first Esc on releasing the mouse and never reports the key, so losing the lock also means pause */
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&mode==1)pause()});
 function fly(){if(mode!=1){mode=1;lastYaw=yaw;yawR=0;gim=clamp(pit,-1.5,.45);vel=[0,0,0];ACC.fill(0);tP=tR=0}$('osd').classList.add('on');ui.classList.add('fly');audio()}
-/* light up the key in the on-screen panel while it is held */
-const lit=(c,on)=>{const b=document.querySelector(`#keys b[data-k="${c=='ShiftRight'?'ShiftLeft':c}"]`);if(b)b.classList.toggle('on',on)};
-addEventListener('keydown',e=>{if(e.repeat)return;const c=e.code;K[c]=1;lit(c,1);
+/* the settings, by their keys; the settings screen uses the same */
+function option(c){
+ if(c=='KeyM'){mute=!mute;if(MG)MG.gain.setTargetAtTime(mute?0:.5,AC.currentTime,.2)}
+ else if(c=='KeyN')noDrone^=1;
+ else if(c=='KeyT')tod=(tod+1)%3;
+ else if(c=='KeyY')wx=(wx+1)%3;
+ else if(c=='KeyP'){QL=(QL+1)%3;try{localStorage.setItem('colomboQ',QL)}catch(e){}Q=QP().q;rise=0;resize()}
+ else if(c=='KeyL')film^=1;
+ else if(c=='KeyU'){fpsOn^=1;fpsT=0;$('oF').textContent=''}
+ else if(c=='KeyV'){batOn^=1;BAT=100}
+ else if(c=='KeyB'){noMusic^=1;if(MU)MU.gain.setTargetAtTime(noMusic?0:1,AC.currentTime,.3)}
+ else if(c=='Digit3')third^=1;
+ else return false;
+ sw();if(paused){/* the world stands still: draw it once more with the new setting */if(c=='KeyT'||c=='KeyY')envStep(9);const f=FIXDT;FIXDT=1e-6;render(performance.now());FIXDT=f}return true}
+addEventListener('keydown',e=>{if(e.repeat)return;const c=e.code;K[c]=1;
+ if($('ct').classList.contains('on')){if(c=='Escape')$('ct').classList.remove('on');return}
+ if($('st').classList.contains('on')){if(c=='Escape')settings(false);return}
+ if(c!='Escape'&&document.activeElement.closest&&document.activeElement.closest('.mn')&&/^(Space|Enter|Arrow)/.test(c))return;
  /* while paused, keys do nothing (held keys still count once resumed): click resumes, MENU leaves */
  if(paused)return;
  if(c=='Escape'){if(mode==1||mode==3)pause()}
  else if(c=='KeyC'){if(mode==1){mode=0;ui.classList.add('fly');$('osd').classList.remove('on')}else fly()}
  else if((c=='KeyR'||c=='KeyF')&&!flipK){if(mode==0)fly();flipK=c=='KeyR'?'r':'f';flipT=0;vel[1]+=3}
- else if(c=='KeyH')ui.classList.toggle('hide');
- else if(c=='Slash'){e.preventDefault();$('keys').classList.toggle('all')}
- else if(c=='KeyM'){mute=!mute;if(MG)MG.gain.setTargetAtTime(mute?0:.5,AC.currentTime,.2);sw()}
- else if(c=='KeyN'){noDrone^=1;sw()}
+ else if(c=='KeyH'){if(mode)ui.classList.toggle('hide')}
  else if(c=='KeyG'){if(mode==0)fly();JOB=null;newCourse()}
  else if(c=='KeyX'){if(mode!=1)fly();newJob()}
  else if(c=='KeyJ'){JOB=null;startDemo()}
- else if(c=='KeyT'){tod=(tod+1)%3;sw()}
- else if(c=='KeyY'){wx=(wx+1)%3;sw()}
- else if(c=='KeyP'){QL=(QL+1)%3;try{localStorage.setItem('colomboQ',QL)}catch(e){}Q=QP().q;rise=0;resize();sw()}
- else if(c=='KeyL'){film^=1;sw()}
- else if(c=='KeyU'){fpsOn^=1;fpsT=0;$('oF').textContent=''}
- else if(c=='KeyV'){batOn^=1;BAT=100;sw()}
  else if(c=='KeyI'){if(mode==0)fly();attT=attT==Math.PI?0:Math.PI}
  else if(c=='KeyQ'){if(mode==0)fly();attT=attT==Math.PI/2?0:Math.PI/2}
  else if(c=='KeyE'){if(mode==0)fly();attT=attT==-Math.PI/2?0:-Math.PI/2}
- else if(c=='KeyB'){noMusic^=1;if(MU)MU.gain.setTargetAtTime(noMusic?0:1,AC.currentTime,.3);sw()}
- else if(c=='Digit3'){third^=1;if(mode!=1)fly()}
+ else if(option(c)){if(c=='Digit3'&&mode!=1)fly()}
  else if(/^(Key[WASD]|Arrow|Space)/.test(c)){if(mode==0)fly();if(c=='Space'||c[0]=='A')e.preventDefault()}});
-addEventListener('keyup',e=>{K[e.code]=0;lit(e.code,0)});addEventListener('blur',()=>{for(const k in K){K[k]=0;lit(k,0)}drag=0});
-cv.addEventListener('mousedown',()=>{drag=1;fly();if(cv.requestPointerLock)try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}});
+addEventListener('keyup',e=>{K[e.code]=0});addEventListener('blur',()=>{for(const k in K)K[k]=0;drag=0});
+cv.addEventListener('mousedown',()=>{if(mode==0&&!ui.classList.contains('fly'))return;/* the start screen has its menu */drag=1;fly();grab()});
 addEventListener('mouseup',()=>{drag=0});
 addEventListener('mousemove',e=>{if(mode==1&&(document.pointerLockElement==cv||drag)){mdx+=e.movementX;mdy+=e.movementY}});
 let tx=0,ty=0;cv.addEventListener('touchstart',e=>{fly();const t=e.targetTouches[0];tx=t.clientX;ty=t.clientY;e.preventDefault()},{passive:false});
@@ -1623,11 +1764,6 @@ function render(now){
  use(P.prop);for(const c of RCELL)if(away(c,eye)<700*QP().dens&&seen(VP,c)){gl.bindVertexArray(c.v);gl.drawArraysInstanced(gl.TRIANGLES,0,30,c.n)}
  for(const V of VEH)if(V.n){gl.bindVertexArray(V.v);gl.drawArraysInstanced(gl.TRIANGLES,0,V.m,V.n)}
  gl.disable(gl.CULL_FACE);
- /* the drone itself in third person: full lean, flips and knife-edge; hidden when the camera is pushed right up against it */
- if(third&&mode==1&&eyeK>.3){const bp=tP+fpA,br=tR+frA+att,cy=Math.cos(yaw),sy=Math.sin(yaw),c1=Math.cos(bp),s1=Math.sin(bp),c2=Math.cos(br),s2=Math.sin(br);
-  const M=mul4(mul4([cy,0,sy,0,0,1,0,0,-sy,0,cy,0,pos[0],pos[1],pos[2],1],[1,0,0,0,0,c1,s1,0,0,-s1,c1,0,0,0,0,1]),[c2,s2,0,0,-s2,c2,0,0,0,0,1,0,0,0,0,1]);
-  u=use(P.body);gl.uniformMatrix4fv(u.uB,false,mul4(VP,M));gl.uniformMatrix3fv(u.uNm,false,[M[0],M[1],M[2],M[4],M[5],M[6],M[8],M[9],M[10]]);gl.uniform1f(u.uSpin,TIME*(60+90*thrust));gl.uniform1f(u.uThr,thrust);gl.uniform1f(u.uLt,mix(1.6,3.5,ENV.day)*(1+.5*ENV.dusk));gl.uniform3f(u.uLed,.15,1,.4);gl.uniform3fv(u.uVw,Fv);
-  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(vDr);gl.drawArrays(gl.TRIANGLES,0,nDr);gl.disable(gl.BLEND)}
  /* trees: only cells within 3.4 km and not behind the camera */
  /* the ring course: the next ring bright and pulsing, the few after it dim */
  if(COURSE.length&&!cDone){u=use(P.ring);gl.bindVertexArray(vRg);for(let k=cur;k<Math.min(cur+5,COURSE.length);k++){const c=COURSE[k],r=c.r;
@@ -1645,23 +1781,31 @@ function render(now){
  u=use(P.wat);gl.uniform4f(u.uRp,1/W,1/H,0,1);tex(6,FB.rf.t);gl.drawArrays(gl.TRIANGLES,0,nPl);
  if(QL>0&&nW){u=use(P.wire);gl.uniform1f(u.uPix,2*th/H);gl.bindVertexArray(vW);gl.drawElements(gl.TRIANGLES,nW,gl.UNSIGNED_INT,0)}
  gl.enable(gl.POLYGON_OFFSET_FILL);u=use(P.road);gl.uniform4f(u.uRp,1/W,1/H,0,1);gl.bindVertexArray(vR);gl.polygonOffset(-1,-3);gl.drawElements(gl.TRIANGLES,nPv,gl.UNSIGNED_INT,nR*4);gl.polygonOffset(-1,-6);gl.drawElements(gl.TRIANGLES,nR,gl.UNSIGNED_INT,0);gl.disable(gl.POLYGON_OFFSET_FILL);
+ /* the drone's shadow on whatever is under it, shifted a little away from the light */
+ if(mode==1){const L=ENV.ld,k=.2/Math.max(L[1],.75),y0=under(pos[0],pos[2],pos[1]),x=pos[0]-L[0]*k*(pos[1]-y0),z=pos[2]-L[2]*k*(pos[1]-y0),y=under(x,z,pos[1]),h=pos[1]-y,b=.015+h*.012;
+  if(h<30){u=use(P.shd);gl.uniform4f(u.uPs,x,y+(y>1?.08:.36),z,.5+2*b);gl.uniform4f(u.uYw,Math.cos(yaw),Math.sin(yaw),b,mix(.7,.8,ENV.day)*(1-h/30));gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-12);gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disable(gl.POLYGON_OFFSET_FILL);gl.depthMask(true);gl.disable(gl.BLEND)}}
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);
- if(ENV.day<.95){/* headlight beams on the road */use(P.prop);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-12);for(const V of VEH)if(V.n&&V!=VEH[4]){gl.bindVertexArray(V.g);gl.drawArraysInstanced(gl.TRIANGLES,0,V==VEH[3]?6:12,V.n)}gl.disable(gl.POLYGON_OFFSET_FILL)}
+ if(ENV.day<.95){/* headlight beams on the road */use(P.prop);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-12);for(const V of VEH)if(V.n&&V!=VEH[4]){gl.bindVertexArray(V.g);gl.drawArraysInstanced(gl.TRIANGLES,0,V==VEH[3]?6:12,V==VEH[3]?V.nb:V.n)}gl.disable(gl.POLYGON_OFFSET_FILL)}
  u=use(P.pt);gl.uniform1f(u.uPx,H/(2*th));gl.uniform1f(u.uMax,maxPt);gl.bindVertexArray(vPt);gl.drawArrays(gl.POINTS,0,nPt);gl.bindVertexArray(vMov);gl.drawArrays(gl.POINTS,0,nMov);
  u=use(P.ft);gl.uniform1f(u.uPx,H/(2*th));gl.uniform1f(u.uMax,maxPt);gl.bindVertexArray(vFt);gl.drawArrays(gl.POINTS,0,nFt);
  u=use(P.car);gl.uniform1f(u.uPx,H/(2*th));gl.uniform1f(u.uMax,maxPt);gl.bindVertexArray(vCar);gl.drawArrays(gl.POINTS,0,Math.floor(nCar*QP().cars)*3);
  if(ENV.rain>.01){u=use(P.rain);gl.uniform3f(u.uWind,WIND[0]*.6,0,WIND[2]*.6);gl.bindVertexArray(vRain);gl.drawArrays(gl.LINES,0,Math.floor(NRAIN*QP().rain)*2)}
+ /* the drone itself in third person: full lean, flips and knife-edge; hidden when the camera is pushed right up against it. Drawn after the city, so the propellers show what is behind them */
+ if(third&&mode==1&&eyeK>.3){gl.depthMask(true);const bp=tP+fpA,br=tR+frA+att,cy=Math.cos(yaw),sy=Math.sin(yaw),c1=Math.cos(bp),s1=Math.sin(bp),c2=Math.cos(br),s2=Math.sin(br);
+  const M=mul4(mul4([cy,0,sy,0,0,1,0,0,-sy,0,cy,0,pos[0],pos[1],pos[2],1],[1,0,0,0,0,c1,s1,0,0,-s1,c1,0,0,0,0,1]),[c2,s2,0,0,-s2,c2,0,0,0,0,1,0,0,0,0,1]);
+  u=use(P.body);gl.uniformMatrix4fv(u.uB,false,mul4(VP,M));gl.uniformMatrix3fv(u.uNm,false,[M[0],M[1],M[2],M[4],M[5],M[6],M[8],M[9],M[10]]);gl.uniform1f(u.uSpin,TIME*(60+90*thrust));gl.uniform1f(u.uThr,thrust);gl.uniform1f(u.uLt,mix(1.6,2.1,ENV.day)*(1+.5*ENV.dusk));gl.uniform3f(u.uLed,.15,1,.4);gl.uniform3fv(u.uVw,Fv);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(vDr);gl.drawArrays(gl.TRIANGLES,0,nDr);gl.disable(gl.BLEND)}
  if(mode==1&&JOB){const J=JOB,hang=J.ph&&!J.done;let M;gl.disable(gl.BLEND);gl.depthMask(true);
   if(hang){const o=J.o,h=Math.sqrt(.36-o[0]*o[0]-o[1]*o[1]),up=nrm([-o[0],h,-o[1]]),X=nrm(cross(up,[-Math.sin(yaw),0,Math.cos(yaw)])),Z=cross(X,up);
    M=[...X,0,...up,0,...Z,0,pos[0]+o[0]-up[0]*.09,pos[1]-.1-h-up[1]*.09,pos[2]+o[1]-up[2]*.09,1]}
   else{const Q=J.done?J.b:J.a;M=[1,0,0,0,0,1,0,0,0,0,1,0,Q[0],.09,Q[2],1]}
-  u=use(P.body);gl.uniformMatrix4fv(u.uB,false,mul4(VP,M));gl.uniformMatrix3fv(u.uNm,false,[M[0],M[1],M[2],M[4],M[5],M[6],M[8],M[9],M[10]]);gl.uniform1f(u.uLt,mix(1.6,3.5,ENV.day)*(1+.5*ENV.dusk));gl.uniform3fv(u.uVw,Fv);
+  u=use(P.body);gl.uniformMatrix4fv(u.uB,false,mul4(VP,M));gl.uniformMatrix3fv(u.uNm,false,[M[0],M[1],M[2],M[4],M[5],M[6],M[8],M[9],M[10]]);gl.uniform1f(u.uLt,mix(1.6,2.1,ENV.day)*(1+.5*ENV.dusk));gl.uniform3fv(u.uVw,Fv);
   gl.bindVertexArray(vPc);gl.drawArrays(gl.TRIANGLES,0,hang?nPc:72)}
  gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
  /* the drone's own arms: the gimbal keeps the camera level, so they show part of the body's extra lean (30% of pitch, 35% of roll) */
  if(mode==1&&!third&&!ui.classList.contains('hide')){const bp=tP*.3,br=tR*.35,c1=Math.cos(bp),s1=Math.sin(bp),c2=Math.cos(br),s2=Math.sin(br),n0=.01,f0=10;
   const Rm=[c2,s2,0,0,-s2*c1,c2*c1,s1,0,s2*s1,-c2*s1,c1,0,0,0,0,1],Pm=[1/(th*asp),0,0,0,0,1/th,0,0,0,0,(f0+n0)/(n0-f0),-1,0,0,2*f0*n0/(n0-f0),0];
-  u=use(P.body);gl.uniformMatrix4fv(u.uB,false,mul4(Pm,Rm));{const R=nrm(cR),U=nrm(cU),Nm=[];for(let j=0;j<3;j++)for(let i=0;i<3;i++)Nm.push(R[i]*Rm[j*4]+U[i]*Rm[j*4+1]-cF[i]*Rm[j*4+2]);gl.uniformMatrix3fv(u.uNm,false,Nm)}gl.uniform3fv(u.uVw,cF);gl.uniform1f(u.uSpin,TIME*(60+90*thrust));gl.uniform1f(u.uThr,thrust);gl.uniform1f(u.uLt,mix(.5,3.5,ENV.day)*(1+.5*ENV.dusk));
+  u=use(P.body);gl.uniformMatrix4fv(u.uB,false,mul4(Pm,Rm));{const R=nrm(cR),U=nrm(cU),Nm=[];for(let j=0;j<3;j++)for(let i=0;i<3;i++)Nm.push(R[i]*Rm[j*4]+U[i]*Rm[j*4+1]-cF[i]*Rm[j*4+2]);gl.uniformMatrix3fv(u.uNm,false,Nm)}gl.uniform3fv(u.uVw,cF);gl.uniform1f(u.uSpin,TIME*(60+90*thrust));gl.uniform1f(u.uThr,thrust);gl.uniform1f(u.uLt,mix(.7,2.1,ENV.day)*(1+.5*ENV.dusk));
   gl.uniform3f(u.uLed,.15,1,.4);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(vBody);gl.drawArrays(gl.TRIANGLES,0,nBody);gl.disable(gl.BLEND)}
  if(MS){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,FB.ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,FB.scene.f);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST)}
  /* light shafts from the moon at quarter size */
@@ -1676,7 +1820,7 @@ function render(now){
 }
 window.LI={skip:{},
  demoInfo(){if(!DEMO)DEMO=buildDemo();return{seconds:+DEMO.len.toFixed(1),points:DEMO.pts.length,blockedSamples:DEMO.bad,rings:DEMO.rings.length,ringT:DEMO.ringT,lotusT:DEMO.lotusT,log:DEMO.log,flipAt:+DEMO.flipAt.toFixed(1),features:[...new Set(DEMO.pts.map(p=>p.f))]}},
- recStart(fps){PAUSE=1;FIXDT=1/fps;mute=1;startDemo();fade=1;ui.classList.add('hide');document.getElementById('keys').style.display='none'},
+ recStart(fps){PAUSE=1;FIXDT=1/fps;mute=1;startDemo();fade=1;ui.classList.add('hide');},
  recSeek(n,fps){for(let i=0;i<n;i++){TIME+=1/fps;traffic(1/fps);moving(1/fps);envStep(1/fps);demoStep(1/fps)}},
  recFrame(fps,card,sub,op){const c=document.getElementById('card');c.querySelector('b').textContent=card||'';c.querySelector('i').textContent=sub||'';c.style.opacity=op||0;render(performance.now());return demoT},q(v){Q=v;slow=0;resize()},go(x,y,z,ya,pi){mode=2;$('osd').classList.remove('on');pos=[x,y,z];yaw=ya||0;pit=pi||0;roll=0;fade=1},cine(){mode=0},
  stat(){return{W,H,Q,MS,HDR,mode,pos:pos.map(v=>Math.round(v)),yaw,pit,fps:Math.round(1/avg),tris:nB/3|0,roads:nR/3|0,pts:nPt,cars:nCar,trees:TREES.reduce((s,d)=>s+d.c,0),T:TIME,err:window.__err}}};
@@ -1685,7 +1829,7 @@ addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>setTimeout(()=
  /* #x,y,z,yaw,pitch opens a fixed view, handy for screenshots */
  const h=location.hash.slice(1).split(',').map(Number);if(h.length>=5&&h.every(isFinite)){LI.go(...h);ui.classList.add('hide')}
  if(PH)document.querySelector('#pz i').textContent='tap to resume';
- $('go').textContent=PH?'tap to launch the drone':'click to launch the drone';requestAnimationFrame(frame);$('bg').classList.add('off')}
+ $('go').style.display='none';$('mn').classList.add('on');requestAnimationFrame(frame);$('bg').classList.add('off')}
  catch(e){window.__err.push(String(e&&e.stack||e));$('go').textContent='something broke: '+e.message}},0)));
 </script>
 <!-- The map data below is derived from OpenStreetMap (© OpenStreetMap contributors) and is licensed under the Open Database License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/ . Building heights where OSM has none are estimated from GHSL GHS-BUILT-H R2023A, European Commission Joint Research Centre, CC BY 4.0. -->
