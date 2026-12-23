@@ -26,25 +26,26 @@ h1{margin:0 -.42em 0 0;font:200 clamp(28px,4.6vw,66px)/1 ui-sans-serif,-apple-sy
 /* loading dots light up in turn; opacity only, so they keep moving while the city build blocks the page */
 /* start menu, settings and pause buttons */
 .mn{display:none;pointer-events:auto;flex-direction:column;gap:8px;width:230px;margin:22px auto 0}.mn.on{display:flex}
-.mn button,#pz button,#ct button,#st button{font:600 12px/1.2 ui-sans-serif,-apple-system,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:13px 20px;min-height:44px;color:#fff;background:rgba(8,12,28,.6);border:1px solid rgba(255,179,92,.45);border-radius:8px;cursor:pointer;transition:background .15s,color .15s}
-.mn button:hover,#pz button:hover,#ct button:hover,#st button:hover,.mn button:focus-visible,#pz button:focus-visible,#st button:focus-visible{background:#ffb35c;color:#1a0f00;outline:none}
+.mn button,#pz button,#ct button,#cr button,#st button{font:600 12px/1.2 ui-sans-serif,-apple-system,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:13px 20px;min-height:44px;color:#fff;background:rgba(8,12,28,.6);border:1px solid rgba(255,179,92,.45);border-radius:8px;cursor:pointer;transition:background .15s,color .15s}
+.mn button:hover,#pz button:hover,#ct button:hover,#cr button:hover,#st button:hover,.mn button:focus-visible,#pz button:focus-visible,#ct button:focus-visible,#cr button:focus-visible,#st button:focus-visible{background:#ffb35c;color:#1a0f00;outline:none}
 #ui.fly .mn{pointer-events:none;visibility:hidden}#ui:not(.fly)~#touch{visibility:hidden}#ui:not(.fly)~#touch *{pointer-events:none}
-#st,#ct{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,8,16,.6);color:#fff}#st.on,#ct.on{display:flex}
-#ct>div{width:auto!important;max-width:calc(100vw - 24px)}#st>div,#ct>div{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 20px);overflow:auto;touch-action:pan-y;box-sizing:border-box;padding:16px 20px;border-radius:14px;background:rgba(8,12,28,.92);border:1px solid rgba(255,179,92,.3)}
-#st h3{margin:12px 0 6px;font-size:11px;letter-spacing:.24em;color:#ffb35c}#st h3:first-child{margin-top:0}
+#st,#ct,#cr{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,8,16,.6);color:#fff}#st.on,#ct.on,#cr.on{display:flex}
+#ct>div{width:auto!important;max-width:calc(100vw - 24px)}#st>div,#ct>div,#cr>div{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 20px);overflow:auto;touch-action:pan-y;box-sizing:border-box;padding:16px 20px;border-radius:14px;background:rgba(8,12,28,.92);border:1px solid rgba(255,179,92,.3)}
+#st h3{margin:12px 0 6px;font-size:11px;letter-spacing:.24em;color:#ffb35c}#st>div>h3:first-child{margin-top:0}
 #st .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 #st .g button{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;letter-spacing:.04em;text-transform:none}#st .g b{color:#ffb35c;text-transform:uppercase;font-size:11px}#st .g button:hover b,#st .g button:focus-visible b{color:inherit}
-#stX,#ct button{display:block;margin:14px auto 0}
+#stX,#ct button,#cr button{display:block;margin:14px auto 0}
+#cr>div{text-align:center;font:14px/1.6 ui-sans-serif,-apple-system,Arial,sans-serif}#cr p{margin:0 0 10px}#cr a{color:#ffb35c}
 #go i{display:inline-block;font-style:normal;opacity:.15;animation:dot 1.4s linear infinite}#go i:nth-child(2){animation-delay:.2s}#go i:nth-child(3){animation-delay:.4s}
 @keyframes dot{0%,60%,100%{opacity:.15}30%{opacity:1}}
 #dr{display:block;width:clamp(96px,11vw,150px);margin:0 auto 14px;overflow:visible;filter:drop-shadow(0 0 16px rgba(255,160,70,.85)) drop-shadow(0 0 46px rgba(255,120,40,.45));animation:hov 3.4s ease-in-out infinite}
 #dr .rt{transform-box:fill-box;transform-origin:center;animation:spin .22s linear infinite}
 #dr .gl{animation:p 1.6s ease-in-out infinite}
 #dr .led{animation:p .9s steps(1) infinite}
-/* short screens: a smaller logo, then none, so the five stacked menu buttons stay clear of the credits */
+/* short screens: a smaller logo, then none, so the stacked menu buttons fit */
 @media (max-height:620px){#dr{width:56px;margin-bottom:6px}}
 @media (max-height:500px){#ui:has(.mn.on){padding-top:8px}#ui:has(.mn.on) #dr{display:none}#sub{margin-top:10px}.mn{margin-top:10px;gap:6px}.mn button{min-height:40px;padding:8px 20px}}
-@media (max-height:350px){.mn{gap:5px}.mn button{min-height:36px}}
+@media (max-height:350px){.mn{gap:4px}.mn button{min-height:34px}}
 @keyframes hov{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 .kl .r{margin:3px 0;white-space:nowrap}
@@ -52,18 +53,15 @@ h1{margin:0 -.42em 0 0;font:200 clamp(28px,4.6vw,66px)/1 ui-sans-serif,-apple-sy
 /* the Controls box: keys, or the touch controls on a touch screen */
 @media (min-width:640px){#ct .kl{columns:2;column-gap:34px}}#ct .kl>div{break-inside:avoid;padding-bottom:12px}#ct .kl{font-size:14px;color:#e8eefc;text-align:left;line-height:1}#ct .kl .r{margin:6px 0}#ct .kl h4{font-size:12px;margin:0 0 7px}
 .tcl{max-width:420px;display:none;grid-template-columns:auto auto;gap:4px 14px;font-size:12px;text-align:left;line-height:1.4}#ct .tcl b{font-size:12px;font-weight:700;letter-spacing:.04em;text-shadow:none;color:#ffb35c}body.touch .tcl{display:grid}body.touch #ctK{display:none}
-body.pz :is(#tt,#tb){visibility:hidden}
+body.pz :is(#tt,#mb){visibility:hidden}
 .kl h4{margin:7px 0 3px;font:700 9px/1 ui-sans-serif,Arial,sans-serif;letter-spacing:.2em;color:#ffb35c;opacity:.8}
 .kl span{opacity:.7;margin:0 7px 0 2px}
-/* touch controls: two thumbsticks and a column of buttons, shown once the screen is touched */
+/* touch controls: a thumbstick to move, a menu button by the map, and the rest of the screen to look; the drone flies where it looks, so that is height too, shown once the screen is touched */
 #touch{position:fixed;inset:var(--t) var(--r) var(--b) var(--l);pointer-events:none;display:none;user-select:none;-webkit-user-select:none}
 body.touch #touch{display:block}
 .stick{position:absolute;bottom:26px;width:136px;height:136px;border-radius:50%;background:rgba(10,16,30,.35);border:2px solid rgba(255,255,255,.28);pointer-events:auto;touch-action:none}
-#stL{left:22px}#stR{right:22px}
+#stL{left:22px}
 .stick .kn{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:rgba(255,179,92,.6);box-shadow:0 0 12px rgba(255,179,92,.5)}
-.stick span{position:absolute;left:0;right:0;top:-18px;text-align:center;font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
-#tb{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(auto-fit,minmax(50px,1fr));gap:6px;width:min(372px,calc(100vw - 340px - var(--l) - var(--r)));pointer-events:auto}
-#tb:not(.open) .m{display:none}#tb .off{opacity:.45}
 /* phone readouts: one column top left, map top right, job text between them; the lower half stays free for thumbs */
 body.touch #osd #mm{width:min(112px,28vw);height:min(112px,28vw);inset:12px 12px auto auto}
 body.touch #osd .tr{top:132px;right:12px;font-size:10px}
@@ -73,10 +71,11 @@ body.touch #osd .bt{top:32px}body.touch #osd .bl{top:57px}body.touch #osd .br{to
 body.touch #osd .tc{top:12px;font-size:11px;width:max-content;max-width:calc(100vw - 390px - var(--l) - var(--r))}
 body.touch #pz button{padding:15px 36px}
 @media (max-height:340px){body.touch #osd .tr{display:none}}
-#tb button{height:44px;padding:0;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(10,16,30,.45);color:#fff;font:600 9.5px/1.15 ui-sans-serif,Arial,sans-serif;letter-spacing:.02em;touch-action:manipulation}
-#tb button:active{background:#ffb35c;color:#1a0f00}
-/* phone held upright: credits at the bottom, sticks above them, buttons above the sticks, readouts above the buttons, job text under the map */
-@media (orientation:portrait){.stick{bottom:58px;width:min(136px,40vw);height:min(136px,40vw)}#tb{bottom:226px;width:calc(100vw - 24px);max-width:400px}
+#mb{position:absolute;top:12px;right:calc(min(112px,28vw) + 22px);width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(10,16,30,.45);color:#fff;pointer-events:auto;touch-action:manipulation}
+#mb:active{background:#ffb35c;color:#1a0f00}
+body.touch #osd.on .tc{pointer-events:auto}body:not(.touch) .tcs{display:none}
+/* phone held upright: job text under the map */
+@media (orientation:portrait){.stick{width:min(136px,40vw);height:min(136px,40vw)}
  body.touch #osd .tc{top:166px;left:12px;right:12px;width:auto;max-width:none;transform:none}}
 #osd{position:fixed;inset:var(--t) var(--r) var(--b) var(--l);pointer-events:none;font:600 12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#f2f6ff;text-shadow:0 0 4px #000,0 0 2px #000;letter-spacing:.06em;opacity:0;transition:opacity .6s}
 #osd.on{opacity:.95}
@@ -95,32 +94,27 @@ body.touch #pz button{padding:15px 36px}
 #osd .tr:empty,#osd .tc:empty,#osd .bt:empty,#osd .fp:empty,#osd .bl:empty,#osd .br:empty{display:none}
 #osd .fp{left:22px;top:80px;font-size:11px;color:#ffcf9f}
 #osd .rec::before{content:'●';color:#ff3b30;margin-right:6px;animation:p 1.2s steps(1) infinite}
-/* credits: side by side when they fit, stacked and centred when not, so they never run into each other */
-#foot{position:fixed;left:calc(10px + var(--l));right:calc(10px + var(--r));bottom:calc(6px + var(--b));display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:2px 14px;font-size:10px;line-height:1.3;opacity:.5;color:#cfe6ff;pointer-events:none}
-#foot a{color:inherit;pointer-events:auto}
-@media (max-width:640px){#sub{letter-spacing:.16em;font-size:10px}#foot{justify-content:center;text-align:center;font-size:9px}}
+@media (max-width:640px){#sub{letter-spacing:.16em;font-size:10px}}
 #card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;opacity:0;color:#fff;background:radial-gradient(ellipse at center,rgba(0,0,0,.35),rgba(0,0,0,0) 70%)}
 #card b{font:200 54px/1.1 ui-sans-serif,Arial,sans-serif;letter-spacing:.32em;text-shadow:0 0 24px rgba(255,170,90,.7)}
 #card i{font:500 15px ui-sans-serif,Arial,sans-serif;font-style:normal;letter-spacing:.28em;text-transform:uppercase;margin-top:14px;color:#ffcf9f}
-#pz{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(4,8,16,.55);color:#fff;cursor:pointer;font-family:ui-sans-serif,Arial,sans-serif}
+#pz{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(4,8,16,.55);color:#fff;font-family:ui-sans-serif,Arial,sans-serif}
 #pz.on{display:flex}
 #pz b{font-weight:200;font-size:44px;letter-spacing:.32em;text-shadow:0 0 24px rgba(255,170,90,.7)}
-#pz i{font-style:normal;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:#ffcf9f}
-#pz div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-#cred{letter-spacing:.04em}
+#pz div{display:flex;flex-direction:column;gap:8px;width:230px}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas><div id="bg"></div>
 <div id="ui"><div id="tt"><svg id="dr" viewBox="0 0 140 140" aria-hidden="true"><defs><radialGradient id="pg"><stop offset="0" stop-color="#ffd9a8" stop-opacity=".6"/><stop offset=".65" stop-color="#ffb35c" stop-opacity=".2"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient><linearGradient id="bdy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9cc"/><stop offset="1" stop-color="#ff9a3c"/></linearGradient></defs><path d="M36 36L104 104M104 36L36 104" stroke="#ffe3bf" stroke-width="7" stroke-linecap="round"/><circle class="gl" cx="30" cy="30" r="27" fill="url(#pg)" style="animation-delay:0s"/><g class="rt"><circle cx="30" cy="30" r="21" fill="none" stroke="#ffe3bf" stroke-width="2" stroke-dasharray="16 9" opacity=".8"/><path d="M9 30H51" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="30" cy="30" r="4" fill="#ffe3bf"/><circle class="gl" cx="110" cy="30" r="27" fill="url(#pg)" style="animation-delay:0.4s"/><g class="rt"><circle cx="110" cy="30" r="21" fill="none" stroke="#ffe3bf" stroke-width="2" stroke-dasharray="16 9" opacity=".8"/><path d="M89 30H131" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="110" cy="30" r="4" fill="#ffe3bf"/><circle class="gl" cx="30" cy="110" r="27" fill="url(#pg)" style="animation-delay:0.8s"/><g class="rt"><circle cx="30" cy="110" r="21" fill="none" stroke="#ffe3bf" stroke-width="2" stroke-dasharray="16 9" opacity=".8"/><path d="M9 110H51" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="30" cy="110" r="4" fill="#ffe3bf"/><circle class="gl" cx="110" cy="110" r="27" fill="url(#pg)" style="animation-delay:1.2s"/><g class="rt"><circle cx="110" cy="110" r="21" fill="none" stroke="#ffe3bf" stroke-width="2" stroke-dasharray="16 9" opacity=".8"/><path d="M89 110H131" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="110" cy="110" r="4" fill="#ffe3bf"/><rect x="48" y="46" width="44" height="48" rx="14" fill="url(#bdy)"/><circle cx="70" cy="80" r="8" fill="#0b1226" stroke="#ffe3bf" stroke-width="2"/><circle cx="67.5" cy="77.5" r="2.2" fill="#fff"/><circle class="led" cx="47" cy="47" r="3.5" fill="#3dff8a"/><circle class="led" cx="93" cy="47" r="3.5" fill="#3dff8a"/><circle class="led" cx="47" cy="93" r="3.5" fill="#ff3b30" style="animation-delay:.45s"/><circle class="led" cx="93" cy="93" r="3.5" fill="#ff3b30" style="animation-delay:.45s"/></svg>
 <h1>COLOMBO</h1><div id="sub">a drone flight over the real city</div><div id="go">building the city<i>.</i><i>.</i><i>.</i></div>
-<div id="mn" class="mn"><button data-g="free">Free roam</button><button data-g="trial">Time trial</button><button data-g="job">Delivery</button><button data-g="ctl">Controls</button><button data-g="set">Settings</button></div></div>
+<div id="mn" class="mn"><button data-g="free">Free roam</button><button data-g="trial">Time trial</button><button data-g="job">Delivery</button><button data-g="ctl">Controls</button><button data-g="set">Settings</button><button data-g="cr">Credits</button></div></div>
 </div>
 <div id="osd"><canvas id="mm"></canvas><div class="tl rec">REC</div><div class="bt" id="oBat"></div><div class="fp" id="oF"></div><div class="tr" id="oM">NORMAL</div><div class="tc" id="oR"></div><div class="x"></div><div class="bl" id="oA"></div><div class="br" id="oB"></div></div>
-<div id="touch"><div class="stick" id="stL"><span>move</span><div class="kn"></div></div><div class="stick" id="stR"><span>turn · up / down</span><div class="kn"></div></div>
-<div id="tb"><button class=m data-c="KeyT">TIME</button><button class=m data-c="KeyY">WEATHER</button><button class=m data-c="KeyP">QUALITY</button><button class=m data-c="KeyU">FPS</button><button class=m data-c="KeyM">SOUND</button><button class=m data-c="KeyB">MUSIC</button><button class=m data-c="KeyI">INVERT</button><button class=m data-c="KeyQ">SIDE</button><button class=m data-c="KeyJ">DEMO</button><button class=m data-c="KeyC">CINEMA</button><button class=m data-c="KeyV">BATTERY</button><button class=m data-c="full">FULL SCREEN</button><button data-c="KeyX">DELIVER</button><button data-c="KeyG">TRIAL</button><button data-c="Digit3">VIEW</button><button data-c="KeyR">FLIP</button><button data-c="Escape">PAUSE</button><button data-c="more">MORE</button></div></div>
+<div id="touch"><div class="stick" id="stL"><div class="kn"></div></div>
+<button id="mb" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="5.6" stroke-width="3.6"/><path d="M12 5V1.5M12 19v3.5M5 12H1.5M19 12h3.5M7.05 7.05L4.6 4.6M16.95 16.95l2.45 2.45M7.05 16.95L4.6 19.4M16.95 7.05l2.45-2.45" stroke-width="4"/></svg></button></div>
 <div id="card"><b></b><i></i></div>
-<div id="pz"><b>PAUSED</b><i>click to resume</i><div><button>Resume</button><button id="pzC">Controls</button><button id="pzS">Settings</button><button id="pzM">Menu</button></div></div>
+<div id="pz"><b>PAUSED</b><div><button>Resume</button><button id="pzC">Controls</button><button id="pzS">Settings</button><button id="pzM">Menu</button></div></div>
 <div id="ct" role="dialog" aria-label="Controls"><div><div id="ctK" class="kl">
 <div><h4>FLY</h4>
 <div class="r"><b>W</b><b>A</b><b>S</b><b>D</b><span>move · hold W faster</span></div>
@@ -154,12 +148,12 @@ body.touch #pz button{padding:15px 36px}
 <div class="r"><b>V</b><span>battery on / off</span></div>
 </div>
 </div>
-<section class="tcl"><b>Left stick</b><span>move</span><b>Right stick</b><span>turn, up / down</span><b>Swipe</b><span>look around</span><b>DELIVER · TRIAL</b><span>start a delivery or time trial</span><b>VIEW · FLIP</b><span>third person, trick</span><b>PAUSE</b><span>stop, settings, menu</span><b>MORE</b><span>time, weather, quality, FPS, sound, music, battery, demo, cinema, upside down, side, full screen</span></section><button>Back</button></div></div>
+<section class="tcl"><b>Stick</b><span>move</span><b>Swipe</b><span>turn and look</span><b>Up / down</b><span>swipe to look up or down, then push the stick</span><b>⚙︎</b><span>pause, controls, settings, start menu</span><b>Settings</b><span>tricks, demo, cinematic, full screen, view, time, weather, sound</span><b>Next one</b><span>tap the message after a delivery or time trial</span></section><button>Back</button></div></div>
 <div id="st" role="dialog" aria-label="Settings"><div><h3>GRAPHICS</h3><div class="g"><button data-o="KeyP">Quality<b></b></button><button data-o="KeyL">Film look<b></b></button><button data-o="KeyU">Show FPS<b></b></button></div>
 <h3>CITY</h3><div class="g"><button data-o="KeyT">Time<b></b></button><button data-o="KeyY">Weather<b></b></button></div>
 <h3>SOUND</h3><div class="g"><button data-o="KeyM">All sound<b></b></button><button data-o="KeyN">Drone<b></b></button><button data-o="KeyB">Music<b></b></button></div>
-<h3>FLIGHT</h3><div class="g"><button data-o="KeyV">Battery<b></b></button><button data-o="Digit3">View<b></b></button></div><button id="stX">Back</button></div></div>
-<div id="foot"><div id="cred">created by ashenbgy</div><div id="osm">map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>) · building heights: <a href="https://human-settlement.emergency.copernicus.eu/" target="_blank" rel="noopener">GHSL, European Commission JRC</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</div></div>
+<h3>FLIGHT</h3><div class="g"><button data-o="KeyV">Battery<b></b></button><button data-o="Digit3">View<b></b></button></div><div class="tcs"><h3>TRICKS AND FILM</h3><div class="g"><button data-k="KeyR">Roll flip</button><button data-k="KeyF">Back flip</button><button data-k="KeyI">Upside down</button><button data-k="KeyQ">On its side</button><button data-k="KeyJ">Demo flight</button><button data-k="KeyC">Cinematic</button><button id="fs">Full screen</button></div></div><button id="stX">Back</button></div></div>
+<div id="cr" role="dialog" aria-label="Credits"><div><p>created by ashenbgy</p><p>map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>)</p><p>building heights: <a href="https://human-settlement.emergency.copernicus.eu/" target="_blank" rel="noopener">GHSL, European Commission JRC</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p><button>Back</button></div></div>
 <script>
 'use strict';
 const $=i=>document.getElementById(i),cv=$('c'),ui=$('ui');
@@ -1415,7 +1409,7 @@ function traffic(dt){for(const V of VEH)V.n=0;const nc=Math.floor(nCar*QP().cars
 /* ================= camera, flight, input ================= */
 let mode=0,pos=[-2400,300,-200],vel=[0,0,0],yaw=0,pit=0,roll=0,fov=60,ta=0,TIME=0,last=0,fade=0,first=1,yawR=0,lastYaw=0,mdx=0,mdy=0,drag=0,slow=0,avg=.016;
 /* the drone: gimbal tilt, body tilt, an active flip, and how hard the motors are working */
-let fpA=0,frA=0,gim=0,boost=0,tP=0,tR=0,flipK='',flipT=0,thrust=.5,osdT=0;const TCH={fw:0,sd:0,yaw:0,ud:0},ACC=[0,0,0];
+let fpA=0,frA=0,gim=0,boost=0,tP=0,tR=0,flipK='',flipT=0,thrust=.5,osdT=0;const TCH={fw:0,sd:0},ACC=[0,0,0];
 /* battery (V switches it off): drains with thrust and boost, refills hovering on a helipad; empty = the drone drops, then respawns on the nearest pad */
 let BAT=100,batOn=1,charging=0,deadT=0,beepT=0;const WIND=[0,0,0];
 const nearestPad=()=>{let b=null,bd=1e9;for(const P of PADS){const d=Math.hypot(P.x-pos[0],P.z-pos[2]);if(d<bd){bd=d;b=P}}return b&&{P:b,d:bd}};
@@ -1533,7 +1527,7 @@ function jobStep(dt){const J=JOB;if(!J||J.done)return;const Q=J.ph?J.b:J.a;
 /* where the ghost was this far into its run */
 function ghostAt(J){const g=J.gh;if(!g||!J.ph)return null;const n=g.length/3,f=Math.min(J.t*10,n-1),i=Math.floor(f),j=Math.min(i+1,n-1),k=f-i;return[0,1,2].map(c=>mix(g[i*3+c],g[j*3+c],k))}
 function jobText(tm,arrow){const J=JOB,rs=`Rs ${DEL.rs.toLocaleString('en-US')}`;
- if(J.done)return`DELIVERED · +Rs ${J.done.pay} · ${tm(J.t)}${J.done.best?' · NEW BEST':''}${J.done.unl?' · '+J.done.unl+' UNLOCKED':''} · ${rs} · ${PH?'DELIVER':'X'} for the next`;
+ if(J.done)return`DELIVERED · +Rs ${J.done.pay} · ${tm(J.t)}${J.done.best?' · NEW BEST':''}${J.done.unl?' · '+J.done.unl+' UNLOCKED':''} · ${rs} · ${PH?'tap here':'X'} for the next`;
  const Q=J.ph?J.b:J.a,d=Math.hypot(Q[0]-pos[0],Q[2]-pos[2]).toFixed(0),b=DEL.best[J.id];
  if(!J.ph)return`PICK UP · ${J.area} depot · ${d} m${arrow(Q[0],Q[2])} · ${rs}`;
  return(pos[1]>CAP?'<span style="color:#ff6a4c">NO-FLY ZONE · GO BELOW 40 m</span> · ':'')+`DELIVER · ${d} m${arrow(Q[0],Q[2])} · ${tm(J.t)}${b?' · BEST '+tm(b):''}`}
@@ -1549,11 +1543,11 @@ function update(dt){if(mode==3){demoStep(dt);return}
  }else if(mode==1){
   /* a quadcopter: hovers when you let go, turns on the spot, leans into its moves, carries its momentum */
   /* easy controls: mouse looks, W/S fly where you look, A/D slide, arrows turn, Q/E knife-edge, Space/Shift up and down; holding W builds speed */
-  const dead=batOn&&BAT<=0,tn=dead?0:clamp((K.ArrowRight?1:0)-(K.ArrowLeft?1:0)+TCH.yaw,-1,1);
+  const dead=batOn&&BAT<=0,tn=dead?0:clamp((K.ArrowRight?1:0)-(K.ArrowLeft?1:0),-1,1);
   att+=(attT-att)*(1-Math.exp(-dt*5));const inv=Math.cos(att)<-.2?-1:1;
   /* the mouse turns at once; keys and the stick spin the drone up and down like real motors */
   yawR+=(tn*1.6-yawR)*(1-Math.exp(-dt*7));yaw+=inv*(mdx*.0022+yawR*dt);gim=clamp(gim-inv*mdy*.0022+((K.ArrowUp?1:0)-(K.ArrowDown?1:0))*dt*.9,-1.5,.6);mdx=mdy=0;
-  const fw=dead?0:clamp((K.KeyW?1:0)-(K.KeyS?1:0)+TCH.fw,-1,1),sd=dead?0:inv*clamp((K.KeyD?1:0)-(K.KeyA?1:0)+TCH.sd,-1,1),ud=dead?0:clamp((K.Space?1:0)-(K.ShiftLeft||K.ShiftRight?1:0)+TCH.ud,-1,1);
+  const fw=dead?0:clamp((K.KeyW?1:0)-(K.KeyS?1:0)+TCH.fw,-1,1),sd=dead?0:inv*clamp((K.KeyD?1:0)-(K.KeyA?1:0)+TCH.sd,-1,1),ud=dead?0:clamp((K.Space?1:0)-(K.ShiftLeft||K.ShiftRight?1:0),-1,1);
   boost=fw>0?boost+dt:Math.max(0,boost-dt*3);const bs=clamp((boost-.8)/2.2,0,1),vh=19+61*bs*bs*(3-2*bs),vv=10,ac=14+25*bs;
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cg=Math.cos(gim),sg=Math.sin(gim),fx=sy,fz=-cy,rx=cy,rz=sy;
   const tv=[(fx*cg*fw+rx*sd*.7)*vh,sg*fw*vh+ud*vv,(fz*cg*fw+rz*sd*.7)*vh];
@@ -1587,41 +1581,52 @@ function update(dt){if(mode==3){demoStep(dt);return}
   fov+=(72+8*Math.min(1,Math.hypot(vel[0],vel[2])/42)-fov)*(1-Math.exp(-dt*2));
  }
 }
-/* touch: show the controls on the first touch; each stick reports -1..1 on both axes; buttons replay the matching key */
+/* touch: show the controls on the first touch; the stick reports -1..1 on both axes; buttons replay the matching key */
 addEventListener('touchstart',()=>document.body.classList.add('touch'),{once:true,passive:true});
 if(PH)document.body.classList.add('touch');
-for(const[id,f]of[['stL',(x,y)=>{TCH.sd=x;TCH.fw=-y}],['stR',(x,y)=>{TCH.yaw=x;/* a mostly sideways push only turns: height fades in between 17 and 35 degrees */TCH.ud=-y*Math.min(1,Math.max(0,(Math.abs(y)/(Math.abs(x)+1e-6)-.3)/.4))}]]){const el=$(id),kn=el.querySelector('.kn');let pid=null,cx=0,cy=0;
+{const f=(x,y)=>{TCH.sd=x;TCH.fw=-y},el=$('stL'),kn=el.querySelector('.kn');let pid=null,cx=0,cy=0;
  const mv=e=>{if(e.pointerId!==pid)return;let x=(e.clientX-cx)/50,y=(e.clientY-cy)/50;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}kn.style.transform=`translate(${x*40}px,${y*40}px)`;f(Math.abs(x)<.12?0:x,Math.abs(y)<.12?0:y);e.preventDefault()};
  el.addEventListener('pointerdown',e=>{pid=e.pointerId;el.setPointerCapture(pid);const r=el.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;if(mode==0)fly();mv(e);e.stopPropagation()});
- el.addEventListener('pointermove',mv);for(const t of['pointerup','pointercancel'])el.addEventListener(t,e=>{if(e.pointerId!==pid)return;pid=null;kn.style.transform='';f(0,0)})}
-/* PAUSE waits for the end of the tap, or the same tap would land on the pause screen and resume */
-for(const b of document.querySelectorAll('#tb button'))b.addEventListener(b.dataset.c=='Escape'?'click':'pointerdown',e=>{e.stopPropagation();e.preventDefault();const code=b.dataset.c;if(code=='more')$('tb').classList.toggle('open');if(code=='more'||code=='full')return;dispatchEvent(new KeyboardEvent('keydown',{code}));dispatchEvent(new KeyboardEvent('keyup',{code}))});
+ el.addEventListener('pointermove',mv);for(const t of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(t,e=>{if(e.pointerId!==pid)return;pid=null;kn.style.transform='';f(0,0)})}
+const press=code=>{for(const t of['keydown','keyup'])dispatchEvent(new KeyboardEvent(t,{code}))};
+/* a finished tap, or the same tap would land on the pause screen and resume; the flyover has nothing to pause */
+$('mb').addEventListener('click',()=>mode?pause():home());
+/* the message after a delivery or trial starts the next one */
+$('oR').addEventListener('pointerdown',()=>{if(mode!=1)return;if(JOB?JOB.done:COURSE.length?cDone:cMsg>TIME)press(JOB?'KeyX':'KeyG')});
 /* full screen where the browser has it (iPhone: Share > Add to Home Screen instead); it needs a finished tap */
-{const b=document.querySelector('#tb [data-c=full]'),E=document.documentElement;if(!E.requestFullscreen)b.remove();else b.addEventListener('click',()=>{const p=document.fullscreenElement?document.exitFullscreen():E.requestFullscreen();p&&p.catch(()=>{})})}
+{const b=$('fs'),E=document.documentElement;if(!E.requestFullscreen)b.remove();else b.addEventListener('click',()=>{const p=document.fullscreenElement?document.exitFullscreen():E.requestFullscreen();p&&p.catch(()=>{})})}
 /* browsers allow sound only once a tap ends, and phones cut it after a call */
 for(const t of['pointerup','touchend'])addEventListener(t,()=>{if(AC&&!paused&&AC.state!='running')AC.resume()});
 /* leaving the app or locking the phone pauses the flight and stops the sound */
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(AC)AC.suspend()}else if(AC&&!paused)AC.resume()});
 addEventListener('orientationchange',()=>setTimeout(resize,350)); /* iPhones report the old size at first */
 /* back to the start screen: title up, slow cinematic flyover, mouse released */
-/* show each setting's state in the settings screen and on the touch buttons */
-function sw(){for(const[k,v]of Object.entries({KeyP:QP().n,KeyL:film,KeyU:fpsOn,KeyT:TODS[tod].n,KeyY:WXS[wx].n,KeyM:!mute,KeyN:!noDrone,KeyB:!noMusic,KeyV:batOn,Digit3:third?'behind':'drone'}))document.querySelector(`#st [data-o=${k}] b`).textContent=typeof v=='string'?v:v?'on':'off';
- for(const[k,v]of[['KeyT',TODS[tod].n],['KeyY',WXS[wx].n],['KeyP',QP().n]])document.querySelector(`#tb [data-c=${k}]`).textContent=v;for(const[k,v]of[['KeyM',mute],['KeyB',noMusic],['KeyV',!batOn]])document.querySelector(`#tb [data-c=${k}]`).classList.toggle('off',!!v);}
+/* show each setting's state in the settings screen */
+function sw(){for(const[k,v]of Object.entries({KeyP:QP().n,KeyL:film,KeyU:fpsOn,KeyT:TODS[tod].n,KeyY:WXS[wx].n,KeyM:!mute,KeyN:!noDrone,KeyB:!noMusic,KeyV:batOn,Digit3:third?'behind':'drone'}))document.querySelector(`#st [data-o=${k}] b`).textContent=typeof v=='string'?v:v?'on':'off';}
 /* pause freezes the world and the sound; only the MENU button goes to the start screen */
 let paused=0;
-function pause(){if(paused||(mode!=1&&mode!=3))return;paused=1;PAUSE=1;for(const k in K)K[k]=0;$('pz').classList.add('on');document.body.classList.add('pz');if(AC)AC.suspend()}
+function pause(){if(paused||(mode!=1&&mode!=3))return;paused=1;PAUSE=1;TCH.fw=TCH.sd=0;for(const k in K)K[k]=0;$('pz').classList.add('on');document.body.classList.add('pz');if(AC)AC.suspend()}
 function unpause(){paused=0;PAUSE=0;$('pz').classList.remove('on');document.body.classList.remove('pz');if(AC)AC.resume()}
-const grab=()=>{if(!PH&&cv.requestPointerLock)try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+/* Chrome refuses the mouse for about a second after Esc: ask once more */
+const grab=again=>{if(!PH&&cv.requestPointerLock)try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{if(!again)setTimeout(()=>{if(mode==1&&!paused&&!document.pointerLockElement)grab(1)},1400)})}catch(e){}};
 function resume(){if(!paused)return;unpause();if(mode==1)grab()}
 const settings=on=>{sw();$('st').classList.toggle('on',on)};
-$('pz').addEventListener('click',e=>{document.activeElement.blur();if(e.target.id=='pzM')home();else if(e.target.id=='pzS')settings(true);else if(e.target.id=='pzC')$('ct').classList.add('on');else resume()});
+$('pz').addEventListener('click',e=>{document.activeElement.blur();if(e.target.id=='pzM')home();else if(e.target.id=='pzS')settings(true);else if(e.target.id=='pzC')$('ct').classList.add('on');else if(e.target.tagName=='BUTTON')resume()});
+/* a new game from the menu: level, full battery, and beside the first ring or the depot instead of wherever the menu's flyover happened to be */
+function start(g){JOB=null;COURSE=[];att=attT=0;flipK='';flipT=boost=deadT=0;BAT=100;fly();grab();
+ if(g=='trial'){const A=AREAS[3];/* Galle Face: its first rings hang above the trees */pos=[A.x,60,A.z];newCourse();const c=COURSE[0];beside([c.x,c.y,c.z],[c.y,c.y+10,60],50)}
+ if(g=='job'){newJob();if(JOB)beside(JOB.a,[25,35],90)}}
+/* put the drone about d metres from T, facing it, at the first height and side with open air all the way */
+function beside(T,hs,d){for(const h of hs)for(const k of[1,.7,.4])for(let i=0;i<16;i++){const a=i*.3927,q=[T[0]+Math.sin(a)*d*k,h,T[2]+Math.cos(a)*d*k];
+  if(!blocked(q)&&segClear(q,[T[0],h,T[2]])){pos=q;yaw=lastYaw=Math.atan2(T[0]-q[0],q[2]-T[2]);pit=gim=Math.atan2(T[1]-h,d*k)*.6;return}}
+ pos=[T[0],250,T[2]]}
 /* start menu; a button that kept the focus would be pressed again by Space, the climb key */
-$('mn').addEventListener('click',e=>{const g=e.target.dataset.g;if(!g)return;document.activeElement.blur();if(g=='set')return settings(true);if(g=='ctl')return $('ct').classList.add('on');JOB=null;COURSE=[];fly();grab();if(g=='trial')newCourse();if(g=='job')newJob()});
-$('ct').addEventListener('click',e=>{if(e.target.id=='ct'||e.target.tagName=='BUTTON'){document.activeElement.blur();$('ct').classList.remove('on')}});
-$('st').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.o)option(b.dataset.o);else if(b||e.target.id=='st')settings(false)});
-function home(){if(paused)unpause();mode=0;ui.classList.remove('fly','hide');$('osd').classList.remove('on');for(const k in K)K[k]=0;if(document.pointerLockElement)document.exitPointerLock()}
+$('mn').addEventListener('click',e=>{const g=e.target.dataset.g;if(!g)return;document.activeElement.blur();if(g=='set')return settings(true);if(g=='ctl'||g=='cr')return $(g=='cr'?'cr':'ct').classList.add('on');start(g)});
+for(const d of[$('ct'),$('cr')])d.addEventListener('click',e=>{if(e.target==d||e.target.tagName=='BUTTON'){document.activeElement.blur();d.classList.remove('on')}});
+$('st').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.o)option(b.dataset.o);else if(b&&b.dataset.k){settings(false);if(paused)unpause();if(mode==0)fly();press(b.dataset.k)}else if(b&&b.id=='fs')return;else if(b||e.target.id=='st')settings(false)});
+function home(){if(paused)unpause();mode=0;JOB=null;COURSE=[];TCH.fw=TCH.sd=0;ui.classList.remove('fly','hide');$('osd').classList.remove('on');for(const k in K)K[k]=0;if(document.pointerLockElement)document.exitPointerLock()}
 /* Chrome spends the first Esc on releasing the mouse and never reports the key, so losing the lock also means pause */
-document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&mode==1)pause()});
+document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)return;if(mode)pause();else if(ui.classList.contains('fly'))home()});
 function fly(){if(mode!=1){mode=1;lastYaw=yaw;yawR=0;gim=clamp(pit,-1.5,.45);vel=[0,0,0];ACC.fill(0);tP=tR=0}$('osd').classList.add('on');ui.classList.add('fly');audio()}
 /* the settings, by their keys; the settings screen uses the same */
 function option(c){
@@ -1637,13 +1642,18 @@ function option(c){
  else if(c=='Digit3')third^=1;
  else return false;
  sw();if(paused){/* the world stands still: draw it once more with the new setting */if(c=='KeyT'||c=='KeyY')envStep(9);const f=FIXDT;FIXDT=1e-6;render(performance.now());FIXDT=f}return true}
-addEventListener('keydown',e=>{if(e.repeat)return;const c=e.code;K[c]=1;
- if($('ct').classList.contains('on')){if(c=='Escape')$('ct').classList.remove('on');return}
+addEventListener('keydown',e=>{if(e.repeat)return;const c=e.code;
+ /* arrows walk through the buttons of whatever menu is open; Enter presses one */
+ const title=mode==0&&!ui.classList.contains('fly')&&$('mn').classList.contains('on'),box=['ct','cr','st'].find(i=>$(i).classList.contains('on'))||(paused?'pz':title?'mn':'');
+ if(box&&/^Arrow/.test(c)){const b=[...$(box).querySelectorAll('button')].filter(x=>x.offsetWidth),i=b.indexOf(document.activeElement),d=/Down|Right/.test(c)?1:-1;b[i<0?(d>0?0:b.length-1):(i+d+b.length)%b.length].focus();e.preventDefault();return}
+ K[c]=1;
+ for(const d of[$('ct'),$('cr')])if(d.classList.contains('on')){if(c=='Escape')d.classList.remove('on');return}
  if($('st').classList.contains('on')){if(c=='Escape')settings(false);return}
- if(c!='Escape'&&document.activeElement.closest&&document.activeElement.closest('.mn')&&/^(Space|Enter|Arrow)/.test(c))return;
- /* while paused, keys do nothing (held keys still count once resumed): click resumes, MENU leaves */
+ /* on the start menu a stray flying key does nothing; the game, demo, flyover and settings keys work */
+ if(title){K[c]=0;if(c=='KeyG')start('trial');else if(c=='KeyX')start('job');else if(c=='KeyJ')startDemo();else if(c=='KeyC')ui.classList.add('fly');else if(c!='Digit3')option(c);return}
+ /* while paused, keys do nothing (held keys still count once resumed): Resume goes on, Menu leaves */
  if(paused)return;
- if(c=='Escape'){if(mode==1||mode==3)pause()}
+ if(c=='Escape'){if(mode)pause();else if(ui.classList.contains('fly'))home()}
  else if(c=='KeyC'){if(mode==1){mode=0;ui.classList.add('fly');$('osd').classList.remove('on')}else fly()}
  else if((c=='KeyR'||c=='KeyF')&&!flipK){if(mode==0)fly();flipK=c=='KeyR'?'r':'f';flipT=0;vel[1]+=3}
  else if(c=='KeyH'){if(mode)ui.classList.toggle('hide')}
@@ -1659,8 +1669,8 @@ addEventListener('keyup',e=>{K[e.code]=0});addEventListener('blur',()=>{for(cons
 cv.addEventListener('mousedown',()=>{if(mode==0&&!ui.classList.contains('fly'))return;/* the start screen has its menu */drag=1;fly();grab()});
 addEventListener('mouseup',()=>{drag=0});
 addEventListener('mousemove',e=>{if(mode==1&&(document.pointerLockElement==cv||drag)){mdx+=e.movementX;mdy+=e.movementY}});
-let tx=0,ty=0;cv.addEventListener('touchstart',e=>{fly();const t=e.targetTouches[0];tx=t.clientX;ty=t.clientY;e.preventDefault()},{passive:false});
-cv.addEventListener('touchmove',e=>{const t=e.targetTouches[0];/* the finger on the view, not the one on a stick */mdx+=(t.clientX-tx)*1.6;mdy+=(t.clientY-ty)*1.6;tx=t.clientX;ty=t.clientY;e.preventDefault()},{passive:false});
+let tx=0,ty=0;cv.addEventListener('touchstart',e=>{e.preventDefault();if(mode==0&&!ui.classList.contains('fly'))return;fly();const t=e.targetTouches[0];tx=t.clientX;ty=t.clientY},{passive:false});
+cv.addEventListener('touchmove',e=>{e.preventDefault();if(mode!=1)return;const t=e.targetTouches[0];/* the finger on the view, not the one on the stick; swiping is the only way to turn, so a third of the screen is about a quarter turn */mdx+=(t.clientX-tx)*2.4;mdy+=(t.clientY-ty)*1.6;tx=t.clientX;ty=t.clientY},{passive:false});
 
 /* ================= sound: wind, a slow pad, far-off bells ================= */
 let AC,MG,wG,wF,mute=0,DG,MU,RG,noDrone=0,noMusic=0;const MOT=[];
@@ -1733,7 +1743,7 @@ function render(now){
  if((mode==1||mode==3)&&(!PH||(mmT^=1)))drawMini();
  if(mode==1||mode==3){const c=COURSE[cur],tm=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
   const np=batOn&&BAT<30&&BAT>0&&nearestPad();
-  $('oR').innerHTML=np?`<span style="color:#ff9a5c">LOW BATTERY · PAD ${np.d.toFixed(0)} m</span><i style="transform:rotate(${(Math.atan2(np.P.x-pos[0],-(np.P.z-pos[2]))-yaw)*57.3}deg)">▲</i>`:batOn&&BAT<=0?'BATTERY EMPTY · respawning on the nearest pad':JOB&&mode==1?jobText(tm,(x,z)=>`<i style="transform:rotate(${(Math.atan2(x-pos[0],-(z-pos[2]))-yaw)*57.3}deg)">▲</i>`):!COURSE.length?(cMsg>TIME?'no gaps nearby · fly over the city and press '+(PH?'TRIAL':'G')+' again':''):cDone?(mode==3?`ALL ${COURSE.length} RINGS · ${tm(cDone)}`:`TRIAL DONE · ${tm(cDone)} · ${PH?'TRIAL':'G'} for a new one`):`RING ${cur+1} / ${COURSE.length} · ${tm(TIME-cT0)} · ${Math.hypot(c.x-pos[0],c.y-pos[1],c.z-pos[2]).toFixed(0)} m<i style="transform:rotate(${(Math.atan2(c.x-pos[0],-(c.z-pos[2]))-yaw)*57.3}deg)">▲</i>`}
+  $('oR').innerHTML=np?`<span style="color:#ff9a5c">LOW BATTERY · PAD ${np.d.toFixed(0)} m</span><i style="transform:rotate(${(Math.atan2(np.P.x-pos[0],-(np.P.z-pos[2]))-yaw)*57.3}deg)">▲</i>`:batOn&&BAT<=0?'BATTERY EMPTY · respawning on the nearest pad':JOB&&mode==1?jobText(tm,(x,z)=>`<i style="transform:rotate(${(Math.atan2(x-pos[0],-(z-pos[2]))-yaw)*57.3}deg)">▲</i>`):!COURSE.length?(cMsg>TIME?'no gaps nearby · fly over the city and '+(PH?'tap here':'press G')+' again':''):cDone?(mode==3?`ALL ${COURSE.length} RINGS · ${tm(cDone)}`:`TRIAL DONE · ${tm(cDone)} · ${PH?'tap here':'G'} for a new one`):`RING ${cur+1} / ${COURSE.length} · ${tm(TIME-cT0)} · ${Math.hypot(c.x-pos[0],c.y-pos[1],c.z-pos[2]).toFixed(0)} m<i style="transform:rotate(${(Math.atan2(c.x-pos[0],-(c.z-pos[2]))-yaw)*57.3}deg)">▲</i>`}
  if((mode==1||mode==3)&&(osdT+=dt)>.1){osdT=0;const hd=((yaw*57.296)%360+360)%360,bc=BAT<15?'#ff4a3c':BAT<30?'#ffb35c':'#5dff9b';
   $('oBat').innerHTML=batOn?`BAT<i><b style="width:${BAT}%;background:${bc}"></b></i>${BAT.toFixed(0)}%${charging?'  CHARGING':''}`:'';$('oA').textContent=`ALT ${pos[1].toFixed(0)} m   VS ${vel[1].toFixed(1)} m/s   WIND ${Math.hypot(WIND[0],WIND[2]).toFixed(0)} m/s`;$('oB').textContent=`SPD ${(Math.hypot(vel[0],vel[2])*3.6).toFixed(0)} km/h   HDG ${hd.toFixed(0).padStart(3,'0')}°`;$('oM').textContent=(boost>1.5?'BOOST':'NORMAL')+(attT==Math.PI?'   INVERTED':attT>0?'   KNIFE-EDGE LEFT':attT<0?'   KNIFE-EDGE RIGHT':'')+`   GIMBAL ${(gim*57.296).toFixed(0)}°`}
  /* third person (3): the camera hangs 1.9 m behind and 0.55 m above, level with the horizon, and moves in when a wall is in the way */
@@ -1828,7 +1838,6 @@ window.LI={skip:{},
 addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>setTimeout(()=>{try{const t0=performance.now();buildWorld(JSON.parse($('city').textContent));initGL();resize();addEventListener('resize',resize);window.LI.build=Math.round(performance.now()-t0);sw();
  /* #x,y,z,yaw,pitch opens a fixed view, handy for screenshots */
  const h=location.hash.slice(1).split(',').map(Number);if(h.length>=5&&h.every(isFinite)){LI.go(...h);ui.classList.add('hide')}
- if(PH)document.querySelector('#pz i').textContent='tap to resume';
  $('go').style.display='none';$('mn').classList.add('on');requestAnimationFrame(frame);$('bg').classList.add('off')}
  catch(e){window.__err.push(String(e&&e.stack||e));$('go').textContent='something broke: '+e.message}},0)));
 </script>
