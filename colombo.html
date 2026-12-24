@@ -17,8 +17,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #bg.off{opacity:0}
 #ui{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:7.5vh;box-sizing:border-box;text-align:center;transition:opacity 1.2s}
 #ui.hide{opacity:0}
-#tt{transition:opacity 1.6s,transform 1.6s}
-#ui.fly #tt{opacity:0;transform:translateY(-14px)}
+#tt{transition:opacity 1.6s,transform 1.6s,visibility 1.6s}
+#ui.fly #tt{opacity:0;transform:translateY(-14px);visibility:hidden}
 h1{margin:0 -.42em 0 0;font:200 clamp(28px,4.6vw,66px)/1 ui-sans-serif,-apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:.42em;color:#fff4e8;text-shadow:0 0 26px rgba(255,170,90,.7),0 0 90px rgba(255,120,60,.45)}
 #sub{margin-top:16px;letter-spacing:.4em;text-transform:uppercase;font-size:11px;color:#ffcf9f;opacity:.85}
 #go{margin-top:22px;letter-spacing:.32em;text-transform:uppercase;font-size:12px;color:#fff;animation:p 2.4s ease-in-out infinite}
@@ -1236,6 +1236,11 @@ function tileUp(M){const V=M.v.a,I=M.i.a,n=M.i.length/3,by=new Map(),own=new Arr
   let T=by.get(k);if(!T)by.set(k,T={sm,n:0,x0,x1,y0,y1,z0,z1});T.n++;T.x0=Math.min(T.x0,x0);T.x1=Math.max(T.x1,x1);T.y0=Math.min(T.y0,y0);T.y1=Math.max(T.y1,y1);T.z0=Math.min(T.z0,z0);T.z1=Math.max(T.z1,z1);own[t]=T}
  let at=0;for(const T of by.values()){T.o=T.w=at;at+=T.n*3;TILES.push(T)}
  const O=new Uint32Array(n*3);for(let t=0;t<n;t++){const T=own[t];O[T.w++]=I[t*3];O[T.w++]=I[t*3+1];O[T.w++]=I[t*3+2]}return O}
+/* the same for the flat road mesh: index list I in, the re-ordered list out, tiles added to L */
+function tileFlat(V,I,at,L){const by=new Map(),n=I.length/3;for(let t=0;t<n;t++){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let k=0;k<3;k++){const o=I[t*3+k]*7;x0=Math.min(x0,V[o]);x1=Math.max(x1,V[o]);z0=Math.min(z0,V[o+2]);z1=Math.max(z1,V[o+2])}
+  const k=Math.floor((x0+x1)/1000)*1e4+Math.floor((z0+z1)/1000);let T=by.get(k);if(!T)by.set(k,T={q:[],x0,x1,y0:0,y1:12,z0,z1});T.q.push(I[t*3],I[t*3+1],I[t*3+2]);T.x0=Math.min(T.x0,x0);T.x1=Math.max(T.x1,x1);T.z0=Math.min(T.z0,z0);T.z1=Math.max(T.z1,z1)}
+ const O=new Uint32Array(n*3);let w=0;for(const T of by.values()){O.set(T.q,w);T.o=(at+w)*4;T.n=T.q.length;w+=T.n;T.q=null;L.push(T)}return O}
+const ROADT=[],PAVET=[],drawFlat=L=>{for(const T of L)if(seen(VP,T))gl.drawElements(gl.TRIANGLES,T.n,gl.UNSIGNED_INT,T.o)};
 /* is a box at least partly inside the view of matrix m? */
 function seen(m,b){for(let p=0;p<5;p++){const a=p>>1,s=p&1?-1:1,A=m[3]+s*m[a],B=m[7]+s*m[4+a],C=m[11]+s*m[8+a],D=m[15]+s*m[12+a];if(A*(A>0?b.x1:b.x0)+B*(B>0?b.y1:b.y0)+C*(C>0?b.z1:b.z0)+D<0)return false}return true}
 const away=(b,e)=>Math.hypot(Math.max(b.x0-e[0],0,e[0]-b.x1),Math.max(b.z0-e[2],0,e[2]-b.z1));
@@ -1282,7 +1287,7 @@ function initGL(){
  gl.activeTexture(gl.TEXTURE12);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,LPC);gl.generateMipmap(gl.TEXTURE_2D);texP(gl.LINEAR_MIPMAP_LINEAR,gl.CLAMP_TO_EDGE);LPC.width=0;LPC=null;
  vE=gl.createVertexArray();
  vB=gl.createVertexArray();gl.bindVertexArray(vB);vbuf(BM.v.a.subarray(0,BM.v.length));attr(0,3,40,0);attr(1,3,40,12);attr(2,4,40,24);vbuf(tileUp(BM),gl.ELEMENT_ARRAY_BUFFER);nB=BM.i.length;BM.v=BM.i=null;
- vR=gl.createVertexArray();gl.bindVertexArray(vR);vbuf(new Float32Array(RM.v));attr(0,3,28,0);attr(1,4,28,12);nR=RM.i.length;nPv=RM.p.length;vbuf(new Uint32Array(RM.i.concat(RM.p)),gl.ELEMENT_ARRAY_BUFFER);
+ vR=gl.createVertexArray();gl.bindVertexArray(vR);vbuf(new Float32Array(RM.v));attr(0,3,28,0);attr(1,4,28,12);nR=RM.i.length;nPv=RM.p.length;{const a=tileFlat(RM.v,RM.i,0,ROADT),b=tileFlat(RM.v,RM.p,nR,PAVET),I=new Uint32Array(nR+nPv);I.set(a);I.set(b,nR);vbuf(I,gl.ELEMENT_ARRAY_BUFFER)}
  const E=60000;vPl=gl.createVertexArray();gl.bindVertexArray(vPl);{/* the ground as a grid of tiles: one huge quad loses depth precision near the horizon */const g=[-E,-20000,-10000,-6000,-4000,-3000,-2000,-1000,0,1000,2000,3000,4000,6000,10000,20000,E],v=[];for(let i=0;i<16;i++)for(let j=0;j<16;j++){const x0=g[i],x1=g[i+1],z0=g[j],z1=g[j+1];v.push(x0,0,z0,x1,0,z0,x0,0,z1,x1,0,z0,x1,0,z1,x0,0,z1)}vbuf(new Float32Array(v));nPl=v.length/3}attr(0,3,12,0);
  vPt=gl.createVertexArray();gl.bindVertexArray(vPt);vbuf(new Float32Array(PT));attr(0,3,28,0);attr(1,4,28,12);nPt=PT.length/7;
  CARP.forEach((R,i)=>R.id=i);CARS=CARS_.slice(0,9000).map(c=>({...c,o:lane(c,CARP[c.r]),i:1,t:null,u:-1,vt:0,w:0,x:NaN,z:NaN,ex:0,ez:0,hx:0,hz:0}));nCar=CARS.length;CB=new Float32Array(nCar*18);
@@ -1307,10 +1312,13 @@ function initGL(){
  gl.bindVertexArray(null);BM.v=BM.i=RM.v=RM.i=RM.p=MASK=null;
 }
 const QPS=[{n:'LOW',q:.55,ms:0,tree:800,near:0,tuft:0,dens:.35,rf:0,cars:.4,rain:.3},{n:'MEDIUM',q:.78,ms:2,tree:1950,near:95,tuft:56,dens:.7,rf:3000,cars:.7,rain:.6},{n:'HIGH',q:1,ms:4,tree:3150,near:230,tuft:136,dens:1,rf:9000,cars:1,rain:1}];
-let QL=(()=>{try{const v=localStorage.getItem('colomboQ');if(v!==null)return+v}catch(e){}return PH?0:2})();const QP=()=>QPS[QL];
-let rise=0,fast=0,mmT=0,CLP=-1e9,W=0,H=0,Q=QPS[QL].q,MS=0,GCL=[];const FB={};
-function mkTex(w,h){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,HDR?gl.RGBA16F:gl.RGBA8,w,h);texP(gl.LINEAR,gl.CLAMP_TO_EDGE);GCL.push(()=>gl.deleteTexture(t));return t}
-function mkFB(w,h){w=Math.max(1,w|0);h=Math.max(1,h|0);const t=mkTex(w,h),f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);GCL.push(()=>gl.deleteFramebuffer(f));return{f,t,w,h}}
+/* no graphics card in use: the processor draws everything */
+const SOFT=(x=>!!x&&/swiftshader|llvmpipe|softpipe|basic render/i.test(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)))(gl.getExtension('WEBGL_debug_renderer_info'));
+let QL=(()=>{try{const v=localStorage.getItem('colomboQ');if(v!==null)return+v}catch(e){}return PH||SOFT?0:2})();const QP=()=>QPS[QL];
+let T0=0,rise=0,fast=0,mmT=0,CLP=-1e9,W=0,H=0,Q=QPS[QL].q,MS=0,GCL=[];const FB={};
+const HF=HDR&&gl.getExtension('EXT_color_buffer_float')?gl.R11F_G11F_B10F:HDR?gl.RGBA16F:gl.RGBA8; /* no alpha, half the memory traffic; the mirrored city keeps RGBA16F for its alpha */
+function mkTex(w,h,a){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,a?HDR?gl.RGBA16F:gl.RGBA8:HF,w,h);texP(gl.LINEAR,gl.CLAMP_TO_EDGE);GCL.push(()=>gl.deleteTexture(t));return t}
+function mkFB(w,h,a){w=Math.max(1,w|0);h=Math.max(1,h|0);const t=mkTex(w,h,a),f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);GCL.push(()=>gl.deleteFramebuffer(f));return{f,t,w,h}}
 function mkRB(fmt,s,att){const r=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,r);s?gl.renderbufferStorageMultisample(gl.RENDERBUFFER,s,fmt,W,H):gl.renderbufferStorage(gl.RENDERBUFFER,fmt,W,H);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,att,gl.RENDERBUFFER,r);GCL.push(()=>gl.deleteRenderbuffer(r))}
 function resize(){
  const d=Math.min(devicePixelRatio||1,2),w=innerWidth*d,h=innerHeight*d,k=Math.min(1,Math.sqrt(4.6e6/(w*h)))*Q;
@@ -1319,11 +1327,11 @@ function resize(){
  FB.scene=mkFB(W,H);{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,W,H);
   for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);GCL.push(()=>gl.deleteTexture(t))}
- FB.rf=mkFB(W>>1,H>>1);{const r=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,FB.rf.w,FB.rf.h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,r);GCL.push(()=>gl.deleteRenderbuffer(r))}
+ FB.rf=mkFB(W>>1,H>>1,1);{const r=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,FB.rf.w,FB.rf.h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,r);GCL.push(()=>gl.deleteRenderbuffer(r))}
  FB.gr=mkFB(W>>2,H>>2);FB.bl=[];for(let i=1;i<=6;i++)FB.bl.push(mkFB(W>>i,H>>i));
  MS=Math.min(QP().ms,gl.getParameter(gl.MAX_SAMPLES));
  const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);GCL.push(()=>gl.deleteFramebuffer(f));
- mkRB(HDR?gl.RGBA16F:gl.RGBA8,MS,gl.COLOR_ATTACHMENT0);mkRB(gl.DEPTH_COMPONENT24,MS,gl.DEPTH_ATTACHMENT);FB.ms=f;
+ mkRB(HF,MS,gl.COLOR_ATTACHMENT0);mkRB(gl.DEPTH_COMPONENT24,MS,gl.DEPTH_ATTACHMENT);FB.ms=f;
  if(!MS||gl.checkFramebufferStatus(gl.FRAMEBUFFER)!=gl.FRAMEBUFFER_COMPLETE){MS=0;FB.ms=FB.scene.f}
 }
 
@@ -1404,7 +1412,7 @@ function traffic(dt){for(const V of VEH)V.n=0;const nc=Math.floor(nCar*QP().cars
  /* a car shows two lamps, a tuk-tuk one, a bus two wide-set lamps and its coloured interior lights */
  const sp=[.75,0,1.1][c.kd],put=(j,lat,y,kind)=>{const q=k*18+j*6;CB[q]=x+dz*lat;CB[q+1]=y;CB[q+2]=z-dx*lat;CB[q+3]=dx;CB[q+4]=dz;CB[q+5]=kind};
  const ey=R.el?R.el(c.s):0;if(Math.abs(x-pos[0])<300&&Math.abs(z-pos[2])<300&&VEH[c.kd].n<VMAX){const V=VEH[c.kd+(QL&&Math.hypot(x-pos[0],pos[1],z-pos[2])<80?5:0)];V.a.set([x,ey+.16,z,c.hu*7%1,Math.atan2(dx,dz),1,1,1],V.n++*8)}put(0,sp,.85+ey,0);put(1,-sp,.85+ey,c.kd==1?-1:0);put(2,0,2.4+ey,c.kd==2?1+c.hu:-1)}
- gl.bindBuffer(gl.ARRAY_BUFFER,carBuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,CB);for(const V of VEH)if(V.n){gl.bindBuffer(gl.ARRAY_BUFFER,V.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,V.a,0,V.n*8)}}
+ gl.bindBuffer(gl.ARRAY_BUFFER,carBuf);gl.bufferData(gl.ARRAY_BUFFER,CB,gl.DYNAMIC_DRAW,0,nc*18);for(const V of VEH)if(V.n){gl.bindBuffer(gl.ARRAY_BUFFER,V.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,V.a,0,V.n*8)}}
 
 /* ================= camera, flight, input ================= */
 let mode=0,pos=[-2400,300,-200],vel=[0,0,0],yaw=0,pit=0,roll=0,fov=60,ta=0,TIME=0,last=0,fade=0,first=1,yawR=0,lastYaw=0,mdx=0,mdy=0,drag=0,slow=0,avg=.016;
@@ -1735,13 +1743,13 @@ function drawMini(){const c=$('mm'),dp=Math.min(2,devicePixelRatio||1),S=Math.ro
 function frame(now){requestAnimationFrame(frame);if(!PAUSE)render(now)}
 function render(now){
  const t=now/1000,raw=FIXDT||t-last,dt=FIXDT||clamp(raw,0,.05);last=t;TIME+=dt;fade=Math.min(1,fade+dt*1.5);avg+=(raw-avg)*.05;
- if(!FIXDT&&raw>(PH&&rise!=1?.036:.024)&&raw<.5)slow++;else slow=Math.max(0,slow-2);if(slow>90&&(QL||Q>.45)){/* too slow for a while: a lower level first, then fewer pixels; the saved choice stays */if(QL)Q=QPS[--QL].q;else Q*=.85;slow=0;rise=2;resize();sw()}
+ /* too slow for 1.5 s (half that when it crawls): a lower level first (straight to the lowest below 8 FPS), then fewer pixels; the saved choice stays. Counted in time, so a slow computer gets there as fast as a quick one; the first second, while the driver warms up, and the jump after a hidden tab are left out */
+ if(!T0)T0=now;if(!FIXDT&&now-T0>1000)slow=raw>(PH&&rise!=1?.036:.024)?slow+Math.min(raw,.25)*(raw>.06?2:1):Math.max(0,slow-raw*2);if(slow>1.5&&(QL||Q>.42)){if(QL)Q=QPS[QL=raw>.12?0:QL-1].q;else Q*=raw>.12?.7:.85;slow=0;rise=2;resize();sw()}
  /* a phone starts at the lowest level; if it holds 60 FPS the picture gets sharper step by step, until a step proves too much */
  if(PH&&!QL&&!FIXDT&&rise<2){fast=raw<.019?fast+1:Math.max(0,fast-4);if(fast>240&&Q<.85){fast=0;rise=1;Q=Math.min(.85,Q+.1);resize()}}
  if(fpsOn&&(fpsT-=dt)<0){fpsT=.5;$('oF').textContent=`${Math.round(1/avg)} FPS · ${NDRAW} draws · ${QP().n} ${W}×${H}`}NDRAW=0;
  update(dt);basis();traffic(dt);moving(dt);envStep(dt);LZ=ENV.ld;let u;
- if((mode==1||mode==3)&&(!PH||(mmT^=1)))drawMini();
- if(mode==1||mode==3){const c=COURSE[cur],tm=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
+ if((mode==1||mode==3)&&(mmT^=1)){drawMini();const c=COURSE[cur],tm=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
   const np=batOn&&BAT<30&&BAT>0&&nearestPad();
   $('oR').innerHTML=np?`<span style="color:#ff9a5c">LOW BATTERY · PAD ${np.d.toFixed(0)} m</span><i style="transform:rotate(${(Math.atan2(np.P.x-pos[0],-(np.P.z-pos[2]))-yaw)*57.3}deg)">▲</i>`:batOn&&BAT<=0?'BATTERY EMPTY · respawning on the nearest pad':JOB&&mode==1?jobText(tm,(x,z)=>`<i style="transform:rotate(${(Math.atan2(x-pos[0],-(z-pos[2]))-yaw)*57.3}deg)">▲</i>`):!COURSE.length?(cMsg>TIME?'no gaps nearby · fly over the city and '+(PH?'tap here':'press G')+' again':''):cDone?(mode==3?`ALL ${COURSE.length} RINGS · ${tm(cDone)}`:`TRIAL DONE · ${tm(cDone)} · ${PH?'tap here':'G'} for a new one`):`RING ${cur+1} / ${COURSE.length} · ${tm(TIME-cT0)} · ${Math.hypot(c.x-pos[0],c.y-pos[1],c.z-pos[2]).toFixed(0)} m<i style="transform:rotate(${(Math.atan2(c.x-pos[0],-(c.z-pos[2]))-yaw)*57.3}deg)">▲</i>`}
  if((mode==1||mode==3)&&(osdT+=dt)>.1){osdT=0;const hd=((yaw*57.296)%360+360)%360,bc=BAT<15?'#ff4a3c':BAT<30?'#ffb35c':'#5dff9b';
@@ -1768,8 +1776,7 @@ function render(now){
    gl.colorMask(true,true,true,true);gl.depthMask(true);gl.disable(gl.BLEND)}
   gl.disable(gl.DEPTH_TEST);VP=V0;cam[1]=eye[1];CLP=-1e9}
  /* scene */
- gl.bindFramebuffer(gl.FRAMEBUFFER,FB.ms);gl.viewport(0,0,W,H);gl.clear(gl.DEPTH_BUFFER_BIT);
- u=use(P.sky);gl.uniform1f(u.uPA,1.2/H);gl.uniform3fv(u.uBt,BOLT);tri();
+ gl.bindFramebuffer(gl.FRAMEBUFFER,FB.ms);gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);use(P.bld);gl.bindVertexArray(vB);drawCity(eye,SMALL*(.4+.6*QP().dens),1e9);
  use(P.prop);for(const c of RCELL)if(away(c,eye)<700*QP().dens&&seen(VP,c)){gl.bindVertexArray(c.v);gl.drawArraysInstanced(gl.TRIANGLES,0,30,c.n)}
  for(const V of VEH)if(V.n){gl.bindVertexArray(V.v);gl.drawArraysInstanced(gl.TRIANGLES,0,V.m,V.n)}
@@ -1783,14 +1790,17 @@ function render(now){
  if(mode==1&&JOB&&!JOB.done){const Q=JOB.ph?JOB.b:JOB.a,r=2.5;u=use(P.ring);gl.bindVertexArray(vRg);gl.uniformMatrix4fv(u.uMod,false,new Float32Array([r,0,0,0,0,0,r,0,0,r,0,0,Q[0],.4,Q[2],1]));
   if(JOB.ph)gl.uniform4f(u.uCol,.3,1,.55,2.2+Math.sin(TIME*5));else gl.uniform4f(u.uCol,1,.55,.15,2.2+Math.sin(TIME*5));gl.drawElements(gl.TRIANGLES,nRg,gl.UNSIGNED_INT,0)}
  if(MS)gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);u=use(P.tree);gl.uniform2f(u.uLd,QP().near,QP().tree);
- for(const d of TREES){const a=away(d,eye);if(LI.skip.tree||a>QP().tree||!seen(VP,d))continue;gl.bindVertexArray(d.v);gl.drawElementsInstanced(gl.TRIANGLES,a<QP().near?d.n:d.n0,gl.UNSIGNED_INT,0,Math.ceil(d.c*QP().dens))}
+ for(const d of TREES)d.a=away(d,eye);TREES.sort((a,b)=>a.a-b.a); /* near ones first: they hide the ones behind */
+ for(const d of TREES){const a=d.a;if(LI.skip.tree||a>QP().tree)break;if(!seen(VP,d))continue;gl.bindVertexArray(d.v);gl.drawElementsInstanced(gl.TRIANGLES,a<QP().near?d.n:d.n0,gl.UNSIGNED_INT,0,Math.ceil(d.c*QP().dens))}
  /* shrubs and grass round the camera */
  if(QP().tuft&&eye[1]<60&&!LI.skip.tree){u=use(P.tuft);TUFT.forEach((T,i)=>{const N=i?QP().tuft:QP().tuft/4+4,st=i?.55:6;gl.uniform3f(u.uGr,st,N,1-i);gl.bindVertexArray(T.v);gl.drawElementsInstanced(gl.TRIANGLES,T.n,gl.UNSIGNED_INT,0,N*N)})}
  gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
  use(P.gnd);gl.bindVertexArray(vPl);gl.drawArrays(gl.TRIANGLES,0,nPl);
  u=use(P.wat);gl.uniform4f(u.uRp,1/W,1/H,0,1);tex(6,FB.rf.t);gl.drawArrays(gl.TRIANGLES,0,nPl);
  if(QL>0&&nW){u=use(P.wire);gl.uniform1f(u.uPix,2*th/H);gl.bindVertexArray(vW);gl.drawElements(gl.TRIANGLES,nW,gl.UNSIGNED_INT,0)}
- gl.enable(gl.POLYGON_OFFSET_FILL);u=use(P.road);gl.uniform4f(u.uRp,1/W,1/H,0,1);gl.bindVertexArray(vR);gl.polygonOffset(-1,-3);gl.drawElements(gl.TRIANGLES,nPv,gl.UNSIGNED_INT,nR*4);gl.polygonOffset(-1,-6);gl.drawElements(gl.TRIANGLES,nR,gl.UNSIGNED_INT,0);gl.disable(gl.POLYGON_OFFSET_FILL);
+ gl.enable(gl.POLYGON_OFFSET_FILL);u=use(P.road);gl.uniform4f(u.uRp,1/W,1/H,0,1);gl.bindVertexArray(vR);gl.polygonOffset(-1,-3);drawFlat(PAVET);gl.polygonOffset(-1,-6);drawFlat(ROADT);gl.disable(gl.POLYGON_OFFSET_FILL);
+ /* the sky last of the solid things, at the far end of the depth range: only where nothing hides it */
+ gl.depthRange(1,1);gl.depthFunc(gl.LEQUAL);u=use(P.sky);gl.uniform1f(u.uPA,1.2/H);gl.uniform3fv(u.uBt,BOLT);tri();gl.depthFunc(gl.LESS);gl.depthRange(0,1);
  /* the drone's shadow on whatever is under it, shifted a little away from the light */
  if(mode==1){const L=ENV.ld,k=.2/Math.max(L[1],.75),y0=under(pos[0],pos[2],pos[1]),x=pos[0]-L[0]*k*(pos[1]-y0),z=pos[2]-L[2]*k*(pos[1]-y0),y=under(x,z,pos[1]),h=pos[1]-y,b=.015+h*.012;
   if(h<30){u=use(P.shd);gl.uniform4f(u.uPs,x,y+(y>1?.08:.36),z,.5+2*b);gl.uniform4f(u.uYw,Math.cos(yaw),Math.sin(yaw),b,mix(.7,.8,ENV.day)*(1-h/30));gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-12);gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disable(gl.POLYGON_OFFSET_FILL);gl.depthMask(true);gl.disable(gl.BLEND)}}
@@ -1817,10 +1827,10 @@ function render(now){
   const Rm=[c2,s2,0,0,-s2*c1,c2*c1,s1,0,s2*s1,-c2*s1,c1,0,0,0,0,1],Pm=[1/(th*asp),0,0,0,0,1/th,0,0,0,0,(f0+n0)/(n0-f0),-1,0,0,2*f0*n0/(n0-f0),0];
   u=use(P.body);gl.uniformMatrix4fv(u.uB,false,mul4(Pm,Rm));{const R=nrm(cR),U=nrm(cU),Nm=[];for(let j=0;j<3;j++)for(let i=0;i<3;i++)Nm.push(R[i]*Rm[j*4]+U[i]*Rm[j*4+1]-cF[i]*Rm[j*4+2]);gl.uniformMatrix3fv(u.uNm,false,Nm)}gl.uniform3fv(u.uVw,cF);gl.uniform1f(u.uSpin,TIME*(60+90*thrust));gl.uniform1f(u.uThr,thrust);gl.uniform1f(u.uLt,mix(.7,2.1,ENV.day)*(1+.5*ENV.dusk));
   gl.uniform3f(u.uLed,.15,1,.4);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(vBody);gl.drawArrays(gl.TRIANGLES,0,nBody);gl.disable(gl.BLEND)}
- if(MS){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,FB.ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,FB.scene.f);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST)}
- /* light shafts from the moon at quarter size */
- {const m=[pos[0]+LZ[0]*1e3,pos[1]+LZ[1]*1e3,pos[2]+LZ[2]*1e3],cw=VP[3]*m[0]+VP[7]*m[1]+VP[11]*m[2]+VP[15],mx=(VP[0]*m[0]+VP[4]*m[1]+VP[8]*m[2]+VP[12])/cw,my=(VP[1]*m[0]+VP[5]*m[1]+VP[9]*m[2]+VP[13])/cw;
-  gl.bindFramebuffer(gl.FRAMEBUFFER,FB.gr.f);gl.viewport(0,0,FB.gr.w,FB.gr.h);u=use(P.gr);gl.uniform3f(u.uMn,mx,my,cw>0?clamp(2.6-Math.max(Math.abs(mx),Math.abs(my)),0,1)*.32:0);gl.uniform1f(u.uAs,W/H);tri()}
+ /* light shafts from the moon at quarter size; without the moon near the view they, and the depth they need, are skipped */
+ const m=[pos[0]+LZ[0]*1e3,pos[1]+LZ[1]*1e3,pos[2]+LZ[2]*1e3],cw=VP[3]*m[0]+VP[7]*m[1]+VP[11]*m[2]+VP[15],mx=(VP[0]*m[0]+VP[4]*m[1]+VP[8]*m[2]+VP[12])/cw,my=(VP[1]*m[0]+VP[5]*m[1]+VP[9]*m[2]+VP[13])/cw,shaft=cw>0?clamp(2.6-Math.max(Math.abs(mx),Math.abs(my)),0,1)*.32:0;
+ if(MS){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,FB.ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,FB.scene.f);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT|(shaft?gl.DEPTH_BUFFER_BIT:0),gl.NEAREST)}
+ if(!shaft){gl.bindFramebuffer(gl.FRAMEBUFFER,FB.gr.f);gl.clear(gl.COLOR_BUFFER_BIT)}else{gl.bindFramebuffer(gl.FRAMEBUFFER,FB.gr.f);gl.viewport(0,0,FB.gr.w,FB.gr.h);u=use(P.gr);gl.uniform3f(u.uMn,mx,my,shaft);gl.uniform1f(u.uAs,W/H);tri()}
  /* bloom: threshold + downsample chain, then additive upsample */
  let s=FB.scene;FB.bl.forEach((d,i)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,d.f);gl.viewport(0,0,d.w,d.h);u=use(P.down);gl.uniform2f(u.uPx,1/s.w,1/s.h);gl.uniform1f(u.uTh,i?0:.95+1.05*ENV.day);tex(1,s.t);tri();s=d});
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
@@ -1838,7 +1848,7 @@ window.LI={skip:{},
 addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>setTimeout(()=>{try{const t0=performance.now();buildWorld(JSON.parse($('city').textContent));initGL();resize();addEventListener('resize',resize);window.LI.build=Math.round(performance.now()-t0);sw();
  /* #x,y,z,yaw,pitch opens a fixed view, handy for screenshots */
  const h=location.hash.slice(1).split(',').map(Number);if(h.length>=5&&h.every(isFinite)){LI.go(...h);ui.classList.add('hide')}
- $('go').style.display='none';$('mn').classList.add('on');requestAnimationFrame(frame);$('bg').classList.add('off')}
+ if(SOFT){$('go').textContent='slow? turn on graphics acceleration in your browser settings';$('go').style.animation='none'}else $('go').style.display='none';$('mn').classList.add('on');requestAnimationFrame(frame);$('bg').classList.add('off')}
  catch(e){window.__err.push(String(e&&e.stack||e));$('go').textContent='something broke: '+e.message}},0)));
 </script>
 <!-- The map data below is derived from OpenStreetMap (© OpenStreetMap contributors) and is licensed under the Open Database License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/ . Building heights where OSM has none are estimated from GHSL GHS-BUILT-H R2023A, European Commission Joint Research Centre, CC BY 4.0. -->
